@@ -86,8 +86,14 @@ def make_envelope(
 
 
 def route(env: Envelope, zone: Optional[str] = None) -> tuple[str, int, bool]:
-    """(topic, qos, retain) for publishing this envelope."""
-    return topics.topic_for(env.event, zone), topics.qos_for(env.event), topics.retain_for(env.event)
+    """(topic, qos, retain) for publishing this envelope.
+
+    Zone and topic key are read from the payload. Pass zone= only when the topic zone
+    differs from the payload (ASSISTANCE_OFFER goes to the REQUESTING zone's topic).
+    """
+    zone = zone or env.payload.get("zone")
+    key = topics.key_for(env.event, env.payload)
+    return topics.topic_for(env.event, zone, key), topics.qos_for(env.event), topics.retain_for(env.event)
 
 
 class DuplicateFilter:

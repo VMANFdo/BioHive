@@ -16,14 +16,16 @@ TRANSITIONS: dict[S, set[S]] = {
     S.BIDDING: {S.RESERVED, S.AVAILABLE},            # best bid chosen, or none valid
     S.RESERVED: {S.ACCEPTED, S.AVAILABLE},           # lease expired / declined -> AVAILABLE
     S.ACCEPTED: {S.IN_PROGRESS, S.AVAILABLE},        # worker unavailable -> AVAILABLE
-    S.IN_PROGRESS: {S.COMPLETED, S.AVAILABLE, S.FAILED},
+    S.IN_PROGRESS: {S.COMPLETED, S.AVAILABLE},
     S.COMPLETED: set(),
     S.CANCELLED: set(),
     S.FAILED: set(),
 }
-# Cancellation is allowed from every non-final state.
+# Cancellation and failure are allowed from every non-final state. (v1.1: FAILED was only
+# reachable from IN_PROGRESS, so a task whose leases kept expiring could never fail.)
 for _s in _NON_FINAL:
     TRANSITIONS[_s].add(S.CANCELLED)
+    TRANSITIONS[_s].add(S.FAILED)
 
 # Transitions that count as a reassignment (increment tasks.reassign_count).
 REASSIGNMENTS = {
