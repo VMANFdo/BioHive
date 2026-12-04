@@ -1,0 +1,20 @@
+{
+  "additionalProperties": false,
+  "description": "TASK_CANCELLED",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "task_id",
+    "reason"
+  ],
+  "title": "TaskCancelled",
+  "type": "object"
+}
