@@ -70,6 +70,7 @@ def make_envelope(
     ttl_s: Optional[int] = None,
     now: Optional[datetime] = None,
 ) -> Envelope:
+    
     expected = PAYLOAD_MODELS[event]
     if not isinstance(payload, expected):
         raise TypeError(f"{event} needs {expected.__name__}, got {type(payload).__name__}")
