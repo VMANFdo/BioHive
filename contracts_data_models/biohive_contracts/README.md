@@ -4,27 +4,30 @@ One shared definition of **what is stored** and **what is sent**. Every team mem
 package; nobody retypes a state name, topic or field name.
 
 ```
-biohive_contracts/
-  enums.py          shared vocabulary (task states, worker statuses, signals, events, zones)
-  models.py         payload model for every event (Pydantic): the shape of each message
-  envelope.py       message wrapper: ids, timestamps, expiry, validation, dedup helper
-  topics.py         MQTT topic tree + QoS + retain + TTL per event
-  state_machine.py  legal task transitions (CREATED -> COMPLETED is illegal)
-  schema.sql        database schema (SQLite; PostgreSQL later)
-  seed.py           creates the demo database: 4 zones, 16 aisles, 48 racks, 14 workers, products, config
-  export.py         regenerates fixtures/ and schemas/ from the models
-  fixtures/         one valid example message per event (40 files) - use as mocks
-  schemas/          JSON Schema per model - use to generate TypeScript for the React dashboard
-  tests/            21 tests: messages, routing, state machine, database rules
+contracts_data_models/
+  biohive_contracts/    the package
+    enums.py            shared vocabulary (task states, worker statuses, signals, events, zones)
+    models.py           payload model for every event (Pydantic): the shape of each message
+    envelope.py         message wrapper: ids, timestamps, expiry, validation, dedup helper
+    topics.py           MQTT topic tree + QoS + retain + TTL per event
+    state_machine.py    legal task transitions (CREATED -> COMPLETED is illegal)
+  schema.sql            database schema (SQLite; PostgreSQL later)
+  seed.py               creates the demo database: 4 zones, 16 aisles, 48 racks, 14 workers, products, config
+  export.py             regenerates fixtures/ and schemas/ from the models
+  fixtures/             one valid example message per event (40 files) - use as mocks
+  schemas/              JSON Schema per model - use to generate TypeScript for the React dashboard
+  tests/                21 tests: messages, routing, state machine, database rules
 ```
 
 ## Quick start
+
+Run from `contracts_data_models/`:
 
 ```bash
 pip install -r requirements.txt
 python seed.py biohive.db --with-sample-order   # creates the DB with ORD-1024 and TASK-501..503
 python export.py                                 # regenerate fixtures and schemas
-python -m pytest -q                              # all 21 tests should pass
+python -m pytest -q                              # currently 19 pass, 2 fail (outdated topic tests)
 ```
 
 ## Send and receive a message (Python, any component)

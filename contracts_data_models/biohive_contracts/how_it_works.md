@@ -81,7 +81,7 @@ Every component uses these two snippets. Member 4 will wrap them in a shared cli
 
 ## 4. Topics: where messages go
 
-`topic_for(Event.CONGESTION, "C")` returns `biohive/zones/C/signals`. The same file sets the delivery rules by message class:
+`topic_for(Event.CONGESTION, "C", "C-04")` returns `biohive/zones/C/signals/C-04`. Worker and signal topics end in a key, so the broker can retain one message per worker or signal. The same file sets the delivery rules by message class:
 
 | Class | Example | QoS | Retained | Expires |
 | --- | --- | --- | --- | --- |
