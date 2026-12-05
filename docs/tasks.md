@@ -7,7 +7,7 @@ Proposed from gaps in the code; the team has not agreed priorities. Owners follo
 
 - [ ] Decide on `updated_data_models_and_contracts`. Its tests, export and demo fail on import. Ask
       its author for the missing files before porting anything (all)
-- [ ] Merge `docs/main-readme` into `main` (any)
+- [x] Merge `docs/main-readme` into `main` (PR #3)
 - [ ] Add CI that runs the tests and checks that `fixtures/` and `schemas/` are current (any)
 - [ ] Answer the open questions in [scope.md](scope.md) (all)
 
