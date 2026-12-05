@@ -15,7 +15,7 @@ Run all commands from this folder.
 | `schemas/` | JSON Schema for each payload model, the envelope, and the `events.json` catalogue |
 | `toy_simulator/` | In-memory broker, simulated workers and stub agents |
 | `run_demo.py` | Runs a simulator scenario and prints the message timeline |
-| `tests/` | 22 contract, simulator, state machine and database tests |
+| `tests/` | 53 contract, database and recovery tests |
 
 ## Commands
 

@@ -11,12 +11,18 @@ Proposed from gaps in the code; the team has not agreed priorities. Owners follo
 - [ ] Add CI that runs the tests and checks that `fixtures/` and `schemas/` are current (any)
 - [ ] Answer the open questions in [scope.md](scope.md) (all)
 
+## From the architecture review
+
+- [x] C1 to C8, the critical findings
+- [ ] H2 outbox, H3 order intake, H4 bus permissions, H5 agent monitor
+- [ ] Return-to-stock and short-pick flows
+- [ ] Check v2.0 against C1, C3, C4, C5 and C8
+
 ## Agents and allocation (Member 1)
 
 - [ ] Advertise overloaded tasks to neighbour zones and handle bids
 - [ ] Fill the congestion and suitability score terms
 - [ ] Emit and clear workload signals
-- [ ] Write the reservation and its task change in one transaction (the stub does two writes)
 - [ ] Stop one worker holding two live assignments at database level
 - [ ] Run without the coordinator, with a scenario and test
 
@@ -24,13 +30,12 @@ Proposed from gaps in the code; the team has not agreed priorities. Owners follo
 
 - [ ] Congestion-aware route cost and replanning
 - [ ] Conflict detection and `MOVEMENT_ALERT`
-- [ ] Handle `SAFETY_STOP` and `SAFETY_CLEAR`
+- [ ] Stop movement engine and robots on `SAFETY_STOP`, including a path independent of the broker
 - [ ] Implement the remaining `SIM_COMMAND` values
 
 ## Backend (Member 3)
 
 - [ ] Split `backend_stub.py` into order, inventory and fulfilment services
-- [ ] Persist completed-task tracking (the stub keeps it in memory)
 - [ ] REST API returning the contract models
 
 ## Messaging and dashboard (Member 4)
@@ -40,5 +45,5 @@ Proposed from gaps in the code; the team has not agreed priorities. Owners follo
 
 ## Contract questions
 
-- [ ] `TASK_RESERVED` has no location, so a worker that missed `TASK_CREATED` cannot act (all)
+- [ ] Put task details in `TASK_RESERVED` so zone agents need not repeat `TASK_CREATED` (all)
 - [ ] Stop the test run from rewriting tracked files (Member 4)

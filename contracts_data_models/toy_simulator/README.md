@@ -15,7 +15,8 @@ exercised end to end without an MQTT broker.
 | `sim_worker.py` | `SimWorker`: one human or robot; accepts, walks, picks, reports |
 | `zone_agent_stub.py` | Minimal zone agent: scores workers, reserves with a lease, reassigns on failure |
 | `backend_stub.py` | Stands in for orders, inventory, planning and fulfilment |
-| `taskdb.py` | `transition()`: legal-move check, compare-and-set and history |
+| `taskdb.py` | `transition()`: legal-move check, compare-and-set and history; `atomic()` |
+| `safety.py` | `SafetyState`: which stops are in force |
 
 ## Usage
 
@@ -51,6 +52,7 @@ sim.run_until(lambda: sim.order_status("ORD-1024") == "READY_FOR_DISPATCH")
 
 ## Limits to know
 
-- `TASK_RESERVED` carries no location, so a worker that missed `TASK_CREATED` ignores the reservation.
+- `TASK_RESERVED` carries no task details, so the zone agent repeats `TASK_CREATED` before it.
 - A message that fails validation is recorded in `bus.errors` and dropped.
-- The backend stub remembers completed tasks in memory only.
+- The backend settles stock from the task table, so orders update one tick after completion.
+- Short picks are rejected; there is no return-to-stock flow.

@@ -87,7 +87,9 @@ Every component uses these two snippets. Member 4 will wrap them in a shared cli
 | --- | --- | --- | --- | --- |
 | Telemetry | `WORKER_LOCATION`, `MOVEMENT_INTENT` | 0 | No | 5 s |
 | Normal | `TASK_BID`, `TASK_ADVERTISEMENT` | 1 | No | 10 to 30 s |
-| Critical | `TASK_RESERVED`, `TASK_COMPLETED`, `SAFETY_STOP` | 2 | No | 30 s |
+| Critical | `TASK_RESERVED`, `TASK_ACCEPTED` | 2 | No | 30 s |
+| Facts | `TASK_COMPLETED`, `TASK_FAILED` | 2 | No | 7 days |
+| Safety | `SAFETY_STOP`, `SAFETY_CLEAR` (topic `biohive/safety/<scope>-<target>`) | 2 | Yes | 10 years |
 | State | `ZONE_STATUS`, `WORKER_STATUS`, `CONGESTION` | 1 | Yes | 60 s |
 
 Retained messages mean a Zone Agent that restarts immediately sees the latest zone status and active congestion signals without waiting.

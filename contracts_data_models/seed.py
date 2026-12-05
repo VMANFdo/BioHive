@@ -56,7 +56,7 @@ CONFIG = {
     "workload_spike": 0.80, "pending_task_spike": 10,
     # timing (seconds)
     "heartbeat_interval_s": 5, "heartbeat_missed_limit": 3,
-    "reservation_lease_s": 10, "bid_window_s": 2.0,
+    "reservation_lease_s": 10, "active_lease_s": 30, "bid_window_s": 2.0,
     "signal_ttl_s": 60, "max_advertised_per_cycle": 5,
     "max_reassignments": 3, "max_hops": 2,
 }

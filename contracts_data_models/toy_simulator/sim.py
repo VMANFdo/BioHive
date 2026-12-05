@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from typing import Callable, Iterable
 
-from biohive_contracts import Event, ZoneId
-from biohive_contracts.models import SimCommand
+from biohive_contracts import Event, SafetyScope, ZoneId
+from biohive_contracts.models import SafetyCommand, SimCommand
 
 from .agent_base import BaseAgent
 from .backend_stub import BackendStub
@@ -68,6 +68,14 @@ class Simulation:
     # ---- controls and queries
     def command(self, command: str, **params) -> None:
         self.console.send(Event.SIM_COMMAND, SimCommand(command=command, params=params))
+        self.bus.pump()
+
+    def safety_stop(self, scope: SafetyScope, target: str | None = None, reason: str = "MANUAL") -> None:
+        self.console.send(Event.SAFETY_STOP, SafetyCommand(scope=scope, target=target, reason=reason))
+        self.bus.pump()
+
+    def safety_clear(self, scope: SafetyScope, target: str | None = None, reason: str = "MANUAL") -> None:
+        self.console.send(Event.SAFETY_CLEAR, SafetyCommand(scope=scope, target=target, reason=reason))
         self.bus.pump()
 
     def order_status(self, order_id: str) -> str | None:

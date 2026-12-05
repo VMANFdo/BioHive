@@ -19,6 +19,14 @@ directly from the code. Add new decisions at the end; mark replaced ones instead
 | D12 | Simulated clock and in-memory bus | Runs are fast and repeatable without a broker | A real MQTT client must replace the bus |
 | D13 | Safety rules are hard constraints, not score weights | Tuning must not trade away safety | |
 | D14 | Weights and thresholds live in the `config` table | They are starting values to tune by experiment | |
+| D15 | The database drives recovery; messages are hints | A lost message or restart must not strand work | Components poll or reconcile |
+| D16 | Every owned task has a lease, renewed by worker status | Silent failure must be detected | Long tasks need a live heartbeat |
+| D17 | Only the live assignment holder can complete a task, and repeats until answered | Completions must be neither forged by accident nor lost | Handlers answer repeats |
+| D18 | Stock and orders are settled from the task table, once per task | Counting survives restarts and redelivery | Orders update one tick after completion |
+| D19 | A failed or cancelled order stops tasks not yet being picked; picks under way finish | Avoid abandoning goods mid-pick | Needs a return-to-stock flow |
+| D20 | A safety stop pauses leases without a new task state | Smallest change to the v1 contract | v2.0 proposes `ON_HOLD` instead |
+
+D15 to D20 were chosen while fixing the architecture review and await team agreement.
 
 ## Template
 

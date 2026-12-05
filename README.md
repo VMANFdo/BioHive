@@ -15,7 +15,7 @@ database is the authority for stock and task ownership.
 | Toy simulator (in-memory broker, simulated workers, stub agents) | Implemented |
 | Real components (zone agents, backend services, movement engine) | Not built yet; stubs stand in |
 | MQTT broker integration, REST API, React dashboard | Not built yet |
-| Tests | All 22 pass on `dev` |
+| Tests | All 53 pass on `dev` |
 
 ## Architecture
 

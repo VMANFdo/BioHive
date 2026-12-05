@@ -81,21 +81,21 @@
     "topic": "biohive/tasks/completion",
     "qos": 2,
     "retain": false,
-    "ttl_s": 30
+    "ttl_s": 604800
   },
   "TASK_FAILED": {
     "payload_model": "TaskFailed",
     "topic": "biohive/tasks/completion",
     "qos": 2,
     "retain": false,
-    "ttl_s": 30
+    "ttl_s": 604800
   },
   "TASK_CANCELLED": {
     "payload_model": "TaskCancelled",
     "topic": "biohive/tasks/completion",
     "qos": 1,
     "retain": false,
-    "ttl_s": 30
+    "ttl_s": 604800
   },
   "CONGESTION": {
     "payload_model": "Signal",
@@ -214,14 +214,14 @@
     "topic": "biohive/global/orders",
     "qos": 1,
     "retain": false,
-    "ttl_s": 30
+    "ttl_s": 604800
   },
   "INVENTORY_PICKED": {
     "payload_model": "InventoryEvent",
     "topic": "biohive/global/orders",
     "qos": 1,
     "retain": false,
-    "ttl_s": 30
+    "ttl_s": 604800
   },
   "INVENTORY_ALERT": {
     "payload_model": "InventoryAlert",
@@ -246,17 +246,17 @@
   },
   "SAFETY_STOP": {
     "payload_model": "SafetyCommand",
-    "topic": "biohive/safety",
+    "topic": "biohive/safety/{key}",
     "qos": 2,
-    "retain": false,
-    "ttl_s": 30
+    "retain": true,
+    "ttl_s": 315360000
   },
   "SAFETY_CLEAR": {
     "payload_model": "SafetyCommand",
-    "topic": "biohive/safety",
+    "topic": "biohive/safety/{key}",
     "qos": 2,
-    "retain": false,
-    "ttl_s": 30
+    "retain": true,
+    "ttl_s": 315360000
   },
   "CONFIG_UPDATED": {
     "payload_model": "ConfigUpdated",

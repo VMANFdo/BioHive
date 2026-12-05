@@ -78,7 +78,8 @@ stateDiagram-v2
     IN_PROGRESS --> AVAILABLE
 ```
 
-Every non-final state can also move to `CANCELLED` or `FAILED`.
+Every non-final state can also move to `CANCELLED` or `FAILED`. Open the
+[review](architecture-review.md) for known gaps.
 
 ## Order flow in the simulator
 
@@ -95,8 +96,8 @@ sequenceDiagram
     W->>Z: TASK_ACCEPTED
     W->>Z: TASK_STATUS (IN_PROGRESS)
     W->>Z: TASK_COMPLETED
-    W->>B: TASK_COMPLETED
-    B->>B: mark stock picked, update order
+    Z->>W: TASK_STATUS (completion recorded)
+    B->>B: read completed task, move stock, update order
 ```
 
 The full planned flow, including bidding and congestion, is traced in
@@ -116,7 +117,11 @@ sets C and P to 0.
 | Two owners for a task | Unique index on live rows in `task_assignments` |
 | Concurrent task updates | Compare-and-set on `tasks.version` |
 | Worker never accepts | 10 s reservation lease expires; task returns to `AVAILABLE` |
-| Worker goes offline | Task is reassigned, excluding that worker |
+| Worker goes offline or silent | Lease runs out (30 s once accepted); task is reassigned, excluding that worker |
+| Zone agent restarts | It reads waiting tasks and live leases from the database |
+| Completion message lost | Worker repeats it until the zone agent answers |
+| Task fails or order is cancelled | Backend releases the stock and closes the order |
+| Safety stop | Retained stop; workers halt, leases pause, nothing is allocated there |
 | Repeated reassignment | After 3, the task becomes `FAILED` |
 | Duplicate or stale message | `DuplicateFilter` and `expires_at` |
 

@@ -10,7 +10,7 @@ single central controller.
 - Data contract: 40 events, payload models, topics, task state machine
 - SQLite schema and demo seed data
 - Generated fixtures and JSON Schemas
-- Toy simulator with four scenarios, and 22 tests
+- Toy simulator with four scenarios, and 53 tests
 
 ## Planned, referred to by the code, not built
 
@@ -22,7 +22,7 @@ single central controller.
 - MQTT broker (Mosquitto)
 - React dashboard with simulation controls
 - Comparison of BioHive against a baseline (`kpi_runs` table)
-- Safety stop handling
+- Safety stop for real equipment and movement
 
 ## Open questions for the team
 

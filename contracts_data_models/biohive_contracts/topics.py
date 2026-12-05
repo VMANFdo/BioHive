@@ -9,7 +9,7 @@ biohive/
   workers/<worker_id>/{status,location}
   tasks/{advertisements,bids,assignments,completion}
   movement/{routes,congestion,alerts}
-  safety/
+  safety/<key>                   key = scope and target, e.g. AISLE-C-04 (retained per key)
   agents/{heartbeat,register}
   sim/
 
@@ -39,7 +39,6 @@ MOVEMENT_ROUTES = _t("movement", "routes")
 MOVEMENT_CONGESTION = _t("movement", "congestion")
 MOVEMENT_ALERTS = _t("movement", "alerts")
 
-SAFETY = _t("safety")
 AGENTS_HEARTBEAT = _t("agents", "heartbeat")
 AGENTS_REGISTER = _t("agents", "register")
 SIM = _t("sim")
@@ -52,6 +51,10 @@ def worker_status(worker_id: str) -> str:
 
 def worker_location(worker_id: str) -> str:
     return _t("workers", worker_id, "location")
+
+
+def safety(key: str) -> str:
+    return _t("safety", key)
 
 
 def zone_status(zone: ZoneId | str) -> str:
@@ -80,6 +83,7 @@ ALL_WORKER_LOCATION = _t("workers", "+", "location")
 ALL_ZONE_STATUS = _t("zones", "+", "status")
 ALL_ZONE_SIGNALS = _t("zones", "+", "signals", "+")
 ALL_ZONE_ASSISTANCE = _t("zones", "+", "assistance")
+ALL_SAFETY = _t("safety", "+")
 EVERYTHING = _t("#")
 
 WORKER_EVENTS = {Event.WORKER_STATUS, Event.WORKER_OFFLINE, Event.WORKER_LOCATION}
@@ -87,6 +91,8 @@ SIGNAL_EVENTS = {
     Event.CONGESTION, Event.CONGESTION_CLEARED, Event.WORKLOAD_SPIKE,
     Event.LOW_STOCK, Event.EQUIPMENT_FAILURE,
 }
+
+SAFETY_EVENTS = {Event.SAFETY_STOP, Event.SAFETY_CLEAR}
 
 _ZONE_EVENTS = {
     Event.ZONE_STATUS: zone_status,
@@ -119,8 +125,6 @@ _FIXED_EVENTS = {
     Event.INVENTORY_RESERVED: GLOBAL_ORDERS,
     Event.INVENTORY_RELEASED: GLOBAL_ORDERS,
     Event.INVENTORY_PICKED: GLOBAL_ORDERS,
-    Event.SAFETY_STOP: SAFETY,
-    Event.SAFETY_CLEAR: SAFETY,
     Event.CONFIG_UPDATED: GLOBAL_CONFIG,
     Event.SYSTEM_STATUS: GLOBAL_SYSTEM_STATUS,
     Event.SIM_COMMAND: SIM,
@@ -134,6 +138,8 @@ def key_for(event: Event | str, payload: dict) -> str | None:
         return payload["worker_id"]
     if event in SIGNAL_EVENTS:
         return payload.get("aisle") or payload.get("resource_id") or payload.get("sku") or "zone"
+    if event in SAFETY_EVENTS:
+        return f"{payload['scope']}-{payload.get('target') or 'all'}"
     return None
 
 
@@ -148,6 +154,10 @@ def topic_for(event: Event | str, zone: ZoneId | str | None = None, key: str | N
         if key is None:
             raise ValueError(f"{event} needs key=<worker_id>")
         return worker_location(key) if event == Event.WORKER_LOCATION else worker_status(key)
+    if event in SAFETY_EVENTS:
+        if key is None:
+            raise ValueError(f"{event} needs key=<scope>-<target>")
+        return safety(key)
     if event in SIGNAL_EVENTS:
         if zone is None or key is None:
             raise ValueError(f"{event} needs zone= and key= (aisle, resource id, sku or 'zone')")
@@ -192,12 +202,19 @@ RETAINED = {
     Event.WORKLOAD_SPIKE,
     Event.EQUIPMENT_FAILURE,
     Event.CONFIG_UPDATED,
+    Event.SAFETY_STOP,
+    Event.SAFETY_CLEAR,
 }
 
 
 def retain_for(event: Event | str) -> bool:
     return Event(event) in RETAINED
 
+
+# Records of something that happened, and the active safety state, must survive a slow or
+# reconnecting receiver, so they effectively do not expire.
+DURABLE_TTL_S = 7 * 24 * 3600
+SAFETY_TTL_S = 10 * 365 * 24 * 3600     # a stop stays in force until it is cleared
 
 # Default message time-to-live in seconds (envelope.expires_at = timestamp + TTL).
 TTL_SECONDS = {
@@ -211,6 +228,13 @@ TTL_SECONDS = {
     Event.WORKLOAD_SPIKE: 60,
     Event.WORKER_STATUS: 15,
     Event.ZONE_STATUS: 15,
+    Event.TASK_COMPLETED: DURABLE_TTL_S,
+    Event.TASK_FAILED: DURABLE_TTL_S,
+    Event.TASK_CANCELLED: DURABLE_TTL_S,
+    Event.INVENTORY_PICKED: DURABLE_TTL_S,
+    Event.INVENTORY_RELEASED: DURABLE_TTL_S,
+    Event.SAFETY_STOP: SAFETY_TTL_S,
+    Event.SAFETY_CLEAR: SAFETY_TTL_S,
 }
 DEFAULT_TTL_S = 30
 
