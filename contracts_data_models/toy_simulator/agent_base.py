@@ -62,6 +62,9 @@ class BaseAgent:
         payload = env.parsed()
         for handler in handlers:
             handler(env, payload)
+    
+    def tick(self, dt: float) -> None:
+        """Called once per simulated step. Override."""
 
     
 

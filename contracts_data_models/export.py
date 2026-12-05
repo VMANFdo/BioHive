@@ -135,7 +135,7 @@ def main() -> None:
         env = make_envelope(event, sender, payload, correlation_id=corr, now=T0)
         env = env.model_copy(update={"message_id": f"MSG-FIXTURE-{event.value}"})
         (HERE / "fixtures" / f"{event.value}.json").write_text(env.model_dump_json(indent=2) + "\n")
-        topic = topics.topic_for(event, zone)
+        topic = topics.topic_for(event, "{zone}", "{key}")
         catalogue[event.value] = {
             "payload_model": PAYLOAD_MODELS[event].__name__,
             "topic": topic, "qos": topics.qos_for(event),
