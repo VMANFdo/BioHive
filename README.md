@@ -46,6 +46,8 @@ No MQTT broker or database server is needed: the demo uses an in-memory bus and 
 
 | Document | Contents |
 | --- | --- |
+| [docs/](docs/README.md) | Architecture, scope, decisions, tasks and the v2.0 direction |
+| `AGENTS.md` | Instructions and skills for AI coding agents |
 | `contracts_data_models/README.md` | Folder layout and commands |
 | `contracts_data_models/biohive_contracts/README.md` | Contract rules, ID conventions, ownership, default parameters |
 | `contracts_data_models/biohive_contracts/how_it_works.md` | Each contract file explained, with one order traced end to end |
