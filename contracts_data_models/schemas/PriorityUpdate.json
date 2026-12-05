@@ -1,0 +1,36 @@
+{
+  "$defs": {
+    "Priority": {
+      "enum": [
+        "LOW",
+        "NORMAL",
+        "HIGH",
+        "URGENT"
+      ],
+      "title": "Priority",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "PRIORITY_UPDATE: coordinator re-ranks an order (level L3).",
+  "properties": {
+    "order_id": {
+      "title": "Order Id",
+      "type": "string"
+    },
+    "priority": {
+      "$ref": "#/$defs/Priority"
+    },
+    "reason": {
+      "default": "URGENT_ORDER",
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "order_id",
+    "priority"
+  ],
+  "title": "PriorityUpdate",
+  "type": "object"
+}

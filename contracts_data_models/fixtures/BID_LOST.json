@@ -1,0 +1,20 @@
+{
+  "topic": "biohive/resources/W10/commands",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-BID_LOST",
+    "correlation_id": "TASK-506",
+    "causation_id": null,
+    "event": "BID_LOST",
+    "sender": "zone-agent-C",
+    "sim_time": 3.0,
+    "expires_at_sim": 33.0,
+    "timestamp": "2026-12-05T09:26:41.937270Z",
+    "schema_version": 2,
+    "payload": {
+      "task_id": "TASK-506",
+      "bid_id": "BID-D-HOLD-000002",
+      "worker_id": "W10",
+      "bidder_zone": "D"
+    }
+  }
+}

@@ -27,7 +27,10 @@
         "PICKING",
         "PACKING",
         "REPLENISHMENT",
-        "CONSOLIDATION"
+        "CONSOLIDATION",
+        "RETURN_TO_STOCK",
+        "TOTE_RECOVERY",
+        "CYCLE_COUNT"
       ],
       "title": "TaskType",
       "type": "string"
@@ -44,7 +47,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "TASK_CREATED",
+  "description": "TASK_CREATED (the location is already bound when this is sent).",
   "properties": {
     "task_id": {
       "title": "Task Id",
@@ -91,6 +94,7 @@
     },
     "quantity": {
       "default": 1,
+      "minimum": 1,
       "title": "Quantity",
       "type": "integer"
     },
@@ -106,22 +110,21 @@
       "type": "array"
     },
     "estimated_duration_s": {
-      "default": 60,
+      "default": 20.0,
       "title": "Estimated Duration S",
-      "type": "integer"
+      "type": "number"
     },
-    "deadline": {
+    "deadline_sim": {
       "anyOf": [
         {
-          "format": "date-time",
-          "type": "string"
+          "type": "number"
         },
         {
           "type": "null"
         }
       ],
       "default": null,
-      "title": "Deadline"
+      "title": "Deadline Sim"
     }
   },
   "required": [

@@ -27,7 +27,10 @@
         "PICKING",
         "PACKING",
         "REPLENISHMENT",
-        "CONSOLIDATION"
+        "CONSOLIDATION",
+        "RETURN_TO_STOCK",
+        "TOTE_RECOVERY",
+        "CYCLE_COUNT"
       ],
       "title": "TaskType",
       "type": "string"
@@ -44,13 +47,25 @@
     }
   },
   "additionalProperties": false,
-  "description": "TASK_ADVERTISEMENT: a zone asks neighbours for help.",
+  "description": "TASK_ADVERTISEMENT: a zone asks neighbours for help (contract net step 1).",
   "properties": {
     "task_id": {
       "title": "Task Id",
       "type": "string"
     },
-    "source_zone": {
+    "batch_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Batch Id"
+    },
+    "origin_zone": {
       "$ref": "#/$defs/ZoneId"
     },
     "task_type": {
@@ -64,9 +79,9 @@
     "priority": {
       "$ref": "#/$defs/Priority"
     },
-    "estimated_duration": {
-      "title": "Estimated Duration",
-      "type": "integer"
+    "estimated_duration_s": {
+      "title": "Estimated Duration S",
+      "type": "number"
     },
     "required_capabilities": {
       "items": {
@@ -75,23 +90,17 @@
       "title": "Required Capabilities",
       "type": "array"
     },
-    "assistance_required": {
-      "default": 1,
-      "title": "Assistance Required",
-      "type": "integer"
-    },
-    "deadline": {
+    "deadline_sim": {
       "anyOf": [
         {
-          "format": "date-time",
-          "type": "string"
+          "type": "number"
         },
         {
           "type": "null"
         }
       ],
       "default": null,
-      "title": "Deadline"
+      "title": "Deadline Sim"
     },
     "bid_window_s": {
       "default": 2.0,
@@ -104,14 +113,21 @@
       "minimum": 0,
       "title": "Hops",
       "type": "integer"
+    },
+    "radius": {
+      "default": 1,
+      "maximum": 3,
+      "minimum": 1,
+      "title": "Radius",
+      "type": "integer"
     }
   },
   "required": [
     "task_id",
-    "source_zone",
+    "origin_zone",
     "location",
     "priority",
-    "estimated_duration",
+    "estimated_duration_s",
     "required_capabilities"
   ],
   "title": "TaskAdvertisement",

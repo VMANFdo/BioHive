@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "description": "CONFIRM: resource accepts an AWARD within the lease.",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "reservation_id": {
+      "title": "Reservation Id",
+      "type": "string"
+    },
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "task_id",
+    "reservation_id",
+    "worker_id"
+  ],
+  "title": "Confirm",
+  "type": "object"
+}

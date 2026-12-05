@@ -27,6 +27,7 @@
         "IN_PROGRESS",
         "PAUSED",
         "BREAK",
+        "CHARGING",
         "OFFLINE",
         "UNAVAILABLE"
       ],
@@ -45,7 +46,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "WORKER_STATUS / WORKER_OFFLINE",
+  "description": "WORKER_STATUS / WORKER_OFFLINE (retained per worker)",
   "properties": {
     "worker_id": {
       "title": "Worker Id",
@@ -54,6 +55,9 @@
     "resource_type": {
       "$ref": "#/$defs/ResourceType",
       "default": "HUMAN"
+    },
+    "home_zone": {
+      "$ref": "#/$defs/ZoneId"
     },
     "zone": {
       "$ref": "#/$defs/ZoneId"
@@ -65,10 +69,16 @@
     "status": {
       "$ref": "#/$defs/WorkerStatus"
     },
-    "current_workload": {
+    "load": {
       "maximum": 1,
       "minimum": 0,
-      "title": "Current Workload",
+      "title": "Load",
+      "type": "number"
+    },
+    "queue_s": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Queue S",
       "type": "number"
     },
     "capabilities": {
@@ -104,20 +114,20 @@
       "default": null,
       "title": "Battery"
     },
-    "last_updated": {
-      "format": "date-time",
-      "title": "Last Updated",
-      "type": "string"
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
     }
   },
   "required": [
     "worker_id",
+    "home_zone",
     "zone",
     "location",
     "status",
-    "current_workload",
+    "load",
     "capabilities",
-    "last_updated"
+    "sim_time"
   ],
   "title": "WorkerStatusMsg",
   "type": "object"

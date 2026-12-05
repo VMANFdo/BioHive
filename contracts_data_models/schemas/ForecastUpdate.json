@@ -1,0 +1,61 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "FORECAST_UPDATE (retained): zone load now and predicted (spec 10.1).",
+  "properties": {
+    "zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "load_now": {
+      "minimum": 0,
+      "title": "Load Now",
+      "type": "number"
+    },
+    "load_60s": {
+      "minimum": 0,
+      "title": "Load 60S",
+      "type": "number"
+    },
+    "load_300s": {
+      "minimum": 0,
+      "title": "Load 300S",
+      "type": "number"
+    },
+    "arrivals_per_min": {
+      "minimum": 0,
+      "title": "Arrivals Per Min",
+      "type": "number"
+    },
+    "idle_workers": {
+      "minimum": 0,
+      "title": "Idle Workers",
+      "type": "integer"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    }
+  },
+  "required": [
+    "zone",
+    "load_now",
+    "load_60s",
+    "load_300s",
+    "arrivals_per_min",
+    "idle_workers",
+    "sim_time"
+  ],
+  "title": "ForecastUpdate",
+  "type": "object"
+}

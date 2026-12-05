@@ -1,16 +1,21 @@
 {
-  "message_id": "MSG-FIXTURE-ORDER_REJECTED",
-  "correlation_id": "ORD-1025",
-  "event": "ORDER_REJECTED",
-  "sender": "order-manager",
-  "timestamp": "2026-12-01T17:26:00Z",
-  "expires_at": "2026-12-01T17:26:30Z",
-  "schema_version": 1,
-  "payload": {
-    "order_id": "ORD-1025",
-    "priority": "NORMAL",
-    "items": [],
-    "due_at": null,
-    "reason": "UNKNOWN_SKU: SKU-999"
+  "topic": "biohive/global/orders",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-ORDER_REJECTED",
+    "correlation_id": "ORD-1025",
+    "causation_id": null,
+    "event": "ORDER_REJECTED",
+    "sender": "core-services",
+    "sim_time": 120.0,
+    "expires_at_sim": 150.0,
+    "timestamp": "2026-12-05T09:26:46.425990Z",
+    "schema_version": 2,
+    "payload": {
+      "order_id": "ORD-1025",
+      "priority": "NORMAL",
+      "items": [],
+      "due_sim": null,
+      "reason": "UNKNOWN_SKU: SKU-999"
+    }
   }
 }

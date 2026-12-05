@@ -11,7 +11,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "MOVEMENT_ALERT",
+  "description": "MOVEMENT_ALERT / DEADLOCK_RESOLVED",
   "properties": {
     "alert_id": {
       "title": "Alert Id",

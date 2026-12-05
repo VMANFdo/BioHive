@@ -1,41 +1,57 @@
 {
   "$defs": {
-    "ScoreTerms": {
+    "CostComponents": {
       "additionalProperties": false,
-      "description": "Normalised 0..1 cost terms, so the dashboard can explain a decision.",
+      "description": "Raw quantities a bidder sends. The OWNER computes the cost from these with\nbiohive_contracts.scoring.cost_seconds(), so bids from different zones are comparable\n(fixes review finding C2: per-set normalisation made scores incomparable).",
       "properties": {
-        "distance": {
-          "maximum": 1,
+        "t_travel": {
           "minimum": 0,
-          "title": "Distance",
+          "title": "T Travel",
           "type": "number"
         },
-        "workload": {
-          "maximum": 1,
+        "t_queue": {
           "minimum": 0,
-          "title": "Workload",
+          "title": "T Queue",
           "type": "number"
         },
-        "congestion": {
-          "maximum": 1,
+        "t_cong": {
           "minimum": 0,
-          "title": "Congestion",
+          "title": "T Cong",
           "type": "number"
         },
-        "suitability": {
+        "t_handle": {
+          "minimum": 0,
+          "title": "T Handle",
+          "type": "number"
+        },
+        "load": {
           "maximum": 1,
           "minimum": 0,
-          "title": "Suitability",
+          "title": "Load",
+          "type": "number"
+        },
+        "cap_match": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Cap Match",
+          "type": "number"
+        },
+        "battery_penalty": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Battery Penalty",
           "type": "number"
         }
       },
       "required": [
-        "distance",
-        "workload",
-        "congestion",
-        "suitability"
+        "t_travel",
+        "t_queue",
+        "t_cong",
+        "t_handle",
+        "load"
       ],
-      "title": "ScoreTerms",
+      "title": "CostComponents",
       "type": "object"
     },
     "ZoneId": {
@@ -50,7 +66,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "TASK_BID: lower score is better.",
+  "description": "TASK_BID: contract net step 2. The bidder has placed a hold on worker_id.",
   "properties": {
     "bid_id": {
       "title": "Bid Id",
@@ -67,16 +83,17 @@
       "title": "Worker Id",
       "type": "string"
     },
-    "score": {
-      "title": "Score",
+    "components": {
+      "$ref": "#/$defs/CostComponents"
+    },
+    "bidder_cost_s": {
+      "minimum": 0,
+      "title": "Bidder Cost S",
       "type": "number"
     },
-    "terms": {
-      "$ref": "#/$defs/ScoreTerms"
-    },
-    "eta_s": {
-      "title": "Eta S",
-      "type": "integer"
+    "hold_until_sim": {
+      "title": "Hold Until Sim",
+      "type": "number"
     }
   },
   "required": [
@@ -84,9 +101,9 @@
     "task_id",
     "bidder_zone",
     "worker_id",
-    "score",
-    "terms",
-    "eta_s"
+    "components",
+    "bidder_cost_s",
+    "hold_until_sim"
   ],
   "title": "TaskBid",
   "type": "object"

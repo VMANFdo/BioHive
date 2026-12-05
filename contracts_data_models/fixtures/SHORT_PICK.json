@@ -1,0 +1,24 @@
+{
+  "topic": "biohive/zones/D/inventory",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-SHORT_PICK",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "SHORT_PICK",
+    "sender": "core-services",
+    "sim_time": 31.0,
+    "expires_at_sim": 61.0,
+    "timestamp": "2026-12-05T09:26:44.793798Z",
+    "schema_version": 2,
+    "payload": {
+      "task_id": "TASK-503",
+      "zone": "D",
+      "sku": "SKU-310",
+      "location_id": "D-01-R02",
+      "expected": 2,
+      "found": 0,
+      "rebound_location": "C-03-R02",
+      "new_task_id": "TASK-504"
+    }
+  }
+}

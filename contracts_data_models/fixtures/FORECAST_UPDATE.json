@@ -1,0 +1,23 @@
+{
+  "topic": "biohive/zones/A/forecast",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-FORECAST_UPDATE",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "FORECAST_UPDATE",
+    "sender": "zone-agent-A",
+    "sim_time": 0.0,
+    "expires_at_sim": 30.0,
+    "timestamp": "2026-12-05T09:26:41.544828Z",
+    "schema_version": 2,
+    "payload": {
+      "zone": "A",
+      "load_now": 0.0,
+      "load_60s": 0.0,
+      "load_300s": 0.0,
+      "arrivals_per_min": 0.0,
+      "idle_workers": 0,
+      "sim_time": 0.0
+    }
+  }
+}

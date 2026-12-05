@@ -1,0 +1,23 @@
+{
+  "topic": "biohive/zones/C/assistance",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-WORKER_RETURNED",
+    "correlation_id": "TASK-506",
+    "causation_id": null,
+    "event": "WORKER_RETURNED",
+    "sender": "core-services",
+    "sim_time": 61.0,
+    "expires_at_sim": 91.0,
+    "timestamp": "2026-12-05T09:26:42.456756Z",
+    "schema_version": 2,
+    "payload": {
+      "loan_id": "LOAN-00001",
+      "worker_id": "R1",
+      "from_zone": "A",
+      "to_zone": "C",
+      "task_id": "TASK-506",
+      "preemptive": false,
+      "sim_time": 61.0
+    }
+  }
+}

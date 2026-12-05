@@ -1,13 +1,26 @@
 {
   "$defs": {
-    "AgentState": {
+    "AgentMode": {
+      "description": "Operating mode of an agent (spec 25 and 7/12).",
       "enum": [
-        "ONLINE",
-        "DEGRADED",
+        "NORMAL",
         "AUTONOMOUS",
+        "DEGRADED",
+        "CUSTODY",
         "OFFLINE"
       ],
-      "title": "AgentState",
+      "title": "AgentMode",
+      "type": "string"
+    },
+    "Controller": {
+      "description": "Which controller ran a scenario (spec 9/22).",
+      "enum": [
+        "BIOHIVE",
+        "B1_GREEDY",
+        "B2_OPTIMIZER",
+        "B3_NO_COOP"
+      ],
+      "title": "Controller",
       "type": "string"
     }
   },
@@ -15,11 +28,11 @@
   "description": "SYSTEM_STATUS (retained)",
   "properties": {
     "coordinator": {
-      "$ref": "#/$defs/AgentState"
+      "$ref": "#/$defs/AgentMode"
     },
-    "broker_ok": {
+    "bus_ok": {
       "default": true,
-      "title": "Broker Ok",
+      "title": "Bus Ok",
       "type": "boolean"
     },
     "database_ok": {
@@ -37,15 +50,18 @@
       "title": "Agents Total",
       "type": "integer"
     },
-    "timestamp": {
-      "format": "date-time",
-      "title": "Timestamp",
-      "type": "string"
+    "controller": {
+      "$ref": "#/$defs/Controller",
+      "default": "BIOHIVE"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
     }
   },
   "required": [
     "coordinator",
-    "timestamp"
+    "sim_time"
   ],
   "title": "SystemStatus",
   "type": "object"

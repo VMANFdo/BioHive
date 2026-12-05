@@ -1,6 +1,6 @@
 {
   "additionalProperties": false,
-  "description": "WORKER_LOCATION (QoS 0, 5 s TTL, not stored at high frequency)",
+  "description": "WORKER_LOCATION (QoS 0, 5 s TTL)",
   "properties": {
     "worker_id": {
       "title": "Worker Id",
@@ -23,10 +23,9 @@
       "title": "Speed Mps",
       "type": "number"
     },
-    "timestamp": {
-      "format": "date-time",
-      "title": "Timestamp",
-      "type": "string"
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
     }
   },
   "required": [
@@ -34,7 +33,7 @@
     "node",
     "x",
     "y",
-    "timestamp"
+    "sim_time"
   ],
   "title": "WorkerLocation",
   "type": "object"

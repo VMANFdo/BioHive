@@ -12,13 +12,24 @@
     }
   },
   "additionalProperties": false,
-  "description": "ASSISTANCE_OFFER",
+  "description": "ASSISTANCE_OFFER: also used for pre-emptive loan offers (spec 10.1).",
   "properties": {
     "request_id": {
-      "title": "Request Id",
-      "type": "string"
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Request Id"
     },
     "from_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "to_zone": {
       "$ref": "#/$defs/ZoneId"
     },
     "worker_ids": {
@@ -27,11 +38,16 @@
       },
       "title": "Worker Ids",
       "type": "array"
+    },
+    "preemptive": {
+      "default": false,
+      "title": "Preemptive",
+      "type": "boolean"
     }
   },
   "required": [
-    "request_id",
     "from_zone",
+    "to_zone",
     "worker_ids"
   ],
   "title": "AssistanceOffer",

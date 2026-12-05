@@ -1,41 +1,63 @@
 {
   "$defs": {
     "Event": {
-      "description": "Every message type on the broker. One event name == one payload model.",
+      "description": "Every message type on the bus. One event name == one payload model.",
       "enum": [
         "ORDER_RECEIVED",
         "ORDER_ACCEPTED",
         "ORDER_REJECTED",
         "ORDER_CANCELLED",
         "ORDER_PLAN",
+        "PRIORITY_UPDATE",
+        "RETURN_TO_STOCK_CREATED",
         "TASK_CREATED",
         "TASK_ADVERTISEMENT",
         "TASK_BID",
+        "AWARD",
+        "CONFIRM",
+        "DECLINE",
+        "BID_LOST",
         "TASK_RESERVED",
         "TASK_ACCEPTED",
+        "TASK_PROGRESS",
         "TASK_STATUS",
         "TASK_COMPLETED",
         "TASK_FAILED",
         "TASK_CANCELLED",
+        "LEASE_RENEWED",
+        "LEASE_EXPIRED",
         "CONGESTION",
         "CONGESTION_CLEARED",
         "WORKLOAD_SPIKE",
+        "WORKLOAD_NORMAL",
         "LOW_STOCK",
         "EQUIPMENT_FAILURE",
+        "AISLE_BLOCKED",
         "ASSISTANCE_REQUEST",
         "ASSISTANCE_OFFER",
         "WORKER_STATUS",
         "WORKER_LOCATION",
         "WORKER_OFFLINE",
+        "WORKER_LOANED",
+        "WORKER_RETURNED",
+        "RESOURCE_HEARTBEAT",
         "ZONE_STATUS",
+        "ZONE_MODE_CHANGED",
+        "FORECAST_UPDATE",
         "AGENT_HEARTBEAT",
+        "ESCALATED",
+        "ARBITRATION_DECISION",
+        "DECISION_RECORD",
         "ROUTE_UPDATE",
         "MOVEMENT_INTENT",
         "MOVEMENT_ALERT",
+        "DEADLOCK_RESOLVED",
         "INVENTORY_RESERVED",
+        "INVENTORY_BOUND",
         "INVENTORY_RELEASED",
         "INVENTORY_PICKED",
         "INVENTORY_ALERT",
+        "SHORT_PICK",
         "FULFILMENT_PROGRESS",
         "FULFILMENT_COMPLETE",
         "SAFETY_STOP",
@@ -66,6 +88,18 @@
       "default": null,
       "title": "Correlation Id"
     },
+    "causation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Causation Id"
+    },
     "event": {
       "$ref": "#/$defs/Event"
     },
@@ -73,18 +107,22 @@
       "title": "Sender",
       "type": "string"
     },
+    "sim_time": {
+      "minimum": 0,
+      "title": "Sim Time",
+      "type": "number"
+    },
+    "expires_at_sim": {
+      "title": "Expires At Sim",
+      "type": "number"
+    },
     "timestamp": {
       "format": "date-time",
       "title": "Timestamp",
       "type": "string"
     },
-    "expires_at": {
-      "format": "date-time",
-      "title": "Expires At",
-      "type": "string"
-    },
     "schema_version": {
-      "default": 1,
+      "default": 2,
       "title": "Schema Version",
       "type": "integer"
     },
@@ -97,7 +135,8 @@
   "required": [
     "event",
     "sender",
-    "expires_at",
+    "sim_time",
+    "expires_at_sim",
     "payload"
   ],
   "title": "Envelope",

@@ -1,24 +1,31 @@
 {
-  "message_id": "MSG-FIXTURE-WORKER_STATUS",
-  "correlation_id": "W7",
-  "event": "WORKER_STATUS",
-  "sender": "worker-manager",
-  "timestamp": "2026-12-01T17:26:00Z",
-  "expires_at": "2026-12-01T17:26:30Z",
-  "schema_version": 1,
-  "payload": {
-    "worker_id": "W7",
-    "resource_type": "HUMAN",
-    "zone": "C",
-    "location": "C-HUB",
-    "status": "AVAILABLE",
-    "current_workload": 0.4,
-    "capabilities": [
-      "PICKING",
-      "PACKING"
-    ],
-    "active_task_id": null,
-    "battery": null,
-    "last_updated": "2026-12-01T17:26:00Z"
+  "topic": "biohive/resources/R1/status",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-WORKER_STATUS",
+    "correlation_id": "R1",
+    "causation_id": null,
+    "event": "WORKER_STATUS",
+    "sender": "resource-R1",
+    "sim_time": 0.0,
+    "expires_at_sim": 15.0,
+    "timestamp": "2026-12-05T09:26:41.545242Z",
+    "schema_version": 2,
+    "payload": {
+      "worker_id": "R1",
+      "resource_type": "AMR",
+      "home_zone": "A",
+      "zone": "A",
+      "location": "A-HUB",
+      "status": "AVAILABLE",
+      "load": 0.0,
+      "queue_s": 0.0,
+      "capabilities": [
+        "ROBOT_PICKING",
+        "PICKING"
+      ],
+      "active_task_id": null,
+      "battery": 0.9,
+      "sim_time": 0.0
+    }
   }
 }

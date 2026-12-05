@@ -1,0 +1,23 @@
+{
+  "topic": "biohive/zones/C/assistance",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-WORKER_LOANED",
+    "correlation_id": "TASK-506",
+    "causation_id": null,
+    "event": "WORKER_LOANED",
+    "sender": "core-services",
+    "sim_time": 3.0,
+    "expires_at_sim": 33.0,
+    "timestamp": "2026-12-05T09:26:41.952797Z",
+    "schema_version": 2,
+    "payload": {
+      "loan_id": "LOAN-00001",
+      "worker_id": "R1",
+      "from_zone": "A",
+      "to_zone": "C",
+      "task_id": "TASK-506",
+      "preemptive": false,
+      "sim_time": 3.0
+    }
+  }
+}

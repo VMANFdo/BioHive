@@ -1,24 +1,31 @@
 {
-  "message_id": "MSG-FIXTURE-LOW_STOCK",
-  "correlation_id": "SIG-0010",
-  "event": "LOW_STOCK",
-  "sender": "zone-agent-C",
-  "timestamp": "2026-12-01T17:26:00Z",
-  "expires_at": "2026-12-01T17:26:30Z",
-  "schema_version": 1,
-  "payload": {
-    "signal_id": "SIG-0010",
-    "signal": "LOW_STOCK",
-    "zone": "C",
-    "severity": "WARNING",
-    "aisle": null,
-    "resource_id": null,
-    "sku": "SKU-205",
-    "value": 12.0,
-    "activation_threshold": 8.0,
-    "recovery_threshold": null,
-    "activated_at": "2026-12-01T17:26:00Z",
-    "ttl_s": 300,
-    "clears_signal_id": null
+  "topic": "biohive/zones/C/signals/SKU-205",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-LOW_STOCK",
+    "correlation_id": "SIG-C-00010",
+    "causation_id": null,
+    "event": "LOW_STOCK",
+    "sender": "zone-agent-C",
+    "sim_time": 120.0,
+    "expires_at_sim": 420.0,
+    "timestamp": "2026-12-05T09:26:46.431624Z",
+    "schema_version": 2,
+    "payload": {
+      "signal_id": "SIG-C-00010",
+      "signal": "LOW_STOCK",
+      "zone": "C",
+      "severity": "WARNING",
+      "aisle": null,
+      "resource_id": null,
+      "sku": "SKU-205",
+      "field": null,
+      "value": 7.0,
+      "sources": 1,
+      "activation_threshold": 8.0,
+      "recovery_threshold": null,
+      "activated_sim": 120.0,
+      "ttl_s": 300.0,
+      "clears_signal_id": null
+    }
   }
 }

@@ -3,19 +3,22 @@
     "InventoryTxnType": {
       "enum": [
         "RECEIVE",
-        "RESERVE",
+        "SOFT_RESERVE",
+        "BIND",
         "RELEASE",
         "PICK",
-        "DISPATCH",
         "MOVE",
-        "ADJUST"
+        "DISPATCH",
+        "RETURN",
+        "ADJUST",
+        "QUARANTINE"
       ],
       "title": "InventoryTxnType",
       "type": "string"
     }
   },
   "additionalProperties": false,
-  "description": "INVENTORY_RESERVED / RELEASED / PICKED",
+  "description": "INVENTORY_RESERVED / BOUND / RELEASED / PICKED",
   "properties": {
     "txn_id": {
       "title": "Txn Id",
@@ -29,8 +32,28 @@
       "type": "string"
     },
     "location_id": {
-      "title": "Location Id",
-      "type": "string"
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Location Id"
+    },
+    "to_location": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "To Location"
     },
     "quantity": {
       "title": "Quantity",
@@ -65,7 +88,6 @@
     "txn_id",
     "txn_type",
     "sku",
-    "location_id",
     "quantity"
   ],
   "title": "InventoryEvent",

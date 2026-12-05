@@ -1,0 +1,106 @@
+{
+  "topic": "biohive/decisions/zone-agent-A",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-DECISION_RECORD",
+    "correlation_id": "TASK-501",
+    "causation_id": null,
+    "event": "DECISION_RECORD",
+    "sender": "zone-agent-A",
+    "sim_time": 1.0,
+    "expires_at_sim": 31.0,
+    "timestamp": "2026-12-05T09:26:41.558128Z",
+    "schema_version": 2,
+    "payload": {
+      "decision_id": "DEC-zone-agent-A-000001",
+      "agent": "zone-agent-A",
+      "sim_time": 1.0,
+      "type": "ASSIGN",
+      "subject": "TASK-501",
+      "level": "L0",
+      "beliefs_used": [
+        {
+          "key": "worker:R1",
+          "value": "AVAILABLE",
+          "age_s": 1.0,
+          "confidence": 0.955
+        }
+      ],
+      "options": [
+        {
+          "option": "R1",
+          "cost_s": 28.0,
+          "terms": {
+            "travel": 8.0,
+            "queue": 0.0,
+            "congestion": 0.0,
+            "handle": 20.0,
+            "late": 0.0,
+            "load": 0.0,
+            "capability": 0.0,
+            "battery": 0.0
+          }
+        },
+        {
+          "option": "R2",
+          "cost_s": 28.0,
+          "terms": {
+            "travel": 8.0,
+            "queue": 0.0,
+            "congestion": 0.0,
+            "handle": 20.0,
+            "late": 0.0,
+            "load": 0.0,
+            "capability": 0.0,
+            "battery": 0.0
+          }
+        },
+        {
+          "option": "W1",
+          "cost_s": 30.0,
+          "terms": {
+            "travel": 10.0,
+            "queue": 0.0,
+            "congestion": 0.0,
+            "handle": 20.0,
+            "late": 0.0,
+            "load": 0.0,
+            "capability": 0.0,
+            "battery": 0.0
+          }
+        },
+        {
+          "option": "W2",
+          "cost_s": 30.0,
+          "terms": {
+            "travel": 10.0,
+            "queue": 0.0,
+            "congestion": 0.0,
+            "handle": 20.0,
+            "late": 0.0,
+            "load": 0.0,
+            "capability": 0.0,
+            "battery": 0.0
+          }
+        },
+        {
+          "option": "W3",
+          "cost_s": 30.0,
+          "terms": {
+            "travel": 10.0,
+            "queue": 0.0,
+            "congestion": 0.0,
+            "handle": 20.0,
+            "late": 0.0,
+            "load": 0.0,
+            "capability": 0.0,
+            "battery": 0.0
+          }
+        }
+      ],
+      "removed": [],
+      "chosen": "R1",
+      "reason": "lowest cost eligible local worker",
+      "predicted_finish_sim": 29.0
+    }
+  }
+}

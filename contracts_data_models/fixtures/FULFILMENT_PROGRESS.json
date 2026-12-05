@@ -1,21 +1,25 @@
 {
-  "message_id": "MSG-FIXTURE-FULFILMENT_PROGRESS",
-  "correlation_id": "ORD-1024",
-  "event": "FULFILMENT_PROGRESS",
-  "sender": "fulfilment-manager",
-  "timestamp": "2026-12-01T17:26:00Z",
-  "expires_at": "2026-12-01T17:26:30Z",
-  "schema_version": 1,
-  "payload": {
-    "order_id": "ORD-1024",
-    "completed_tasks": 2,
-    "total_tasks": 3,
-    "zones_done": [
-      "A",
-      "C"
-    ],
-    "missing_skus": [
-      "SKU-310"
-    ]
+  "topic": "biohive/global/orders",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-FULFILMENT_PROGRESS",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "FULFILMENT_PROGRESS",
+    "sender": "core-services",
+    "sim_time": 10.0,
+    "expires_at_sim": 40.0,
+    "timestamp": "2026-12-05T09:26:41.603308Z",
+    "schema_version": 2,
+    "payload": {
+      "order_id": "ORD-1024",
+      "completed_tasks": 0,
+      "total_tasks": 3,
+      "zones_done": [],
+      "missing_skus": [
+        "SKU-101",
+        "SKU-205",
+        "SKU-310"
+      ]
+    }
   }
 }

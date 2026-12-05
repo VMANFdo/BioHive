@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "description": "DECLINE: resource cannot take the AWARD; owner takes the next-best bid.",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "reservation_id": {
+      "title": "Reservation Id",
+      "type": "string"
+    },
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "task_id",
+    "reservation_id",
+    "worker_id",
+    "reason"
+  ],
+  "title": "Decline",
+  "type": "object"
+}

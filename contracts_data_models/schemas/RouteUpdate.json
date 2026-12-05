@@ -29,6 +29,10 @@
       "title": "Distance M",
       "type": "number"
     },
+    "time_s": {
+      "title": "Time S",
+      "type": "number"
+    },
     "cost": {
       "title": "Cost",
       "type": "number"
@@ -53,6 +57,7 @@
     "worker_id",
     "path",
     "distance_m",
+    "time_s",
     "cost"
   ],
   "title": "RouteUpdate",

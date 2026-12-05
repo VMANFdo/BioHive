@@ -1,13 +1,15 @@
 {
   "$defs": {
-    "AgentState": {
+    "AgentMode": {
+      "description": "Operating mode of an agent (spec 25 and 7/12).",
       "enum": [
-        "ONLINE",
-        "DEGRADED",
+        "NORMAL",
         "AUTONOMOUS",
+        "DEGRADED",
+        "CUSTODY",
         "OFFLINE"
       ],
-      "title": "AgentState",
+      "title": "AgentMode",
       "type": "string"
     },
     "ZoneId": {
@@ -39,24 +41,23 @@
       ],
       "default": null
     },
-    "state": {
-      "$ref": "#/$defs/AgentState",
-      "default": "ONLINE"
+    "mode": {
+      "$ref": "#/$defs/AgentMode",
+      "default": "NORMAL"
     },
     "queue_depth": {
       "default": 0,
       "title": "Queue Depth",
       "type": "integer"
     },
-    "timestamp": {
-      "format": "date-time",
-      "title": "Timestamp",
-      "type": "string"
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
     }
   },
   "required": [
     "agent_id",
-    "timestamp"
+    "sim_time"
   ],
   "title": "AgentHeartbeat",
   "type": "object"

@@ -1,0 +1,24 @@
+{
+  "topic": "biohive/global/orders",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-INVENTORY_BOUND",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "INVENTORY_BOUND",
+    "sender": "core-services",
+    "sim_time": 1.0,
+    "expires_at_sim": 31.0,
+    "timestamp": "2026-12-05T09:26:41.553482Z",
+    "schema_version": 2,
+    "payload": {
+      "txn_id": "TXN-000004",
+      "txn_type": "BIND",
+      "sku": "SKU-101",
+      "location_id": "A-01-R01",
+      "to_location": null,
+      "quantity": 2,
+      "order_id": "ORD-1024",
+      "task_id": "TASK-501"
+    }
+  }
+}

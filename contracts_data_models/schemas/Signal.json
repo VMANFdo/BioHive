@@ -14,8 +14,10 @@
         "CONGESTION",
         "CONGESTION_CLEARED",
         "WORKLOAD_SPIKE",
+        "WORKLOAD_NORMAL",
         "LOW_STOCK",
         "EQUIPMENT_FAILURE",
+        "AISLE_BLOCKED",
         "ASSISTANCE_REQUEST",
         "RECOVERY"
       ],
@@ -34,7 +36,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "CONGESTION, CONGESTION_CLEARED, WORKLOAD_SPIKE, LOW_STOCK, EQUIPMENT_FAILURE.",
+  "description": "CONGESTION, CONGESTION_CLEARED, WORKLOAD_SPIKE, WORKLOAD_NORMAL, LOW_STOCK,\nEQUIPMENT_FAILURE, AISLE_BLOCKED.",
   "properties": {
     "signal_id": {
       "title": "Signal Id",
@@ -86,6 +88,18 @@
       "default": null,
       "title": "Sku"
     },
+    "field": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Field"
+    },
     "value": {
       "anyOf": [
         {
@@ -97,6 +111,12 @@
       ],
       "default": null,
       "title": "Value"
+    },
+    "sources": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Sources",
+      "type": "integer"
     },
     "activation_threshold": {
       "anyOf": [
@@ -122,15 +142,14 @@
       "default": null,
       "title": "Recovery Threshold"
     },
-    "activated_at": {
-      "format": "date-time",
-      "title": "Activated At",
-      "type": "string"
+    "activated_sim": {
+      "title": "Activated Sim",
+      "type": "number"
     },
     "ttl_s": {
       "default": 60,
       "title": "Ttl S",
-      "type": "integer"
+      "type": "number"
     },
     "clears_signal_id": {
       "anyOf": [
@@ -149,7 +168,7 @@
     "signal_id",
     "signal",
     "zone",
-    "activated_at"
+    "activated_sim"
   ],
   "title": "Signal",
   "type": "object"

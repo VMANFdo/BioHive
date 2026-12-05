@@ -1,0 +1,19 @@
+{
+  "topic": "biohive/global/priorities",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-PRIORITY_UPDATE",
+    "correlation_id": "ORD-1030",
+    "causation_id": null,
+    "event": "PRIORITY_UPDATE",
+    "sender": "global-coordinator",
+    "sim_time": 120.0,
+    "expires_at_sim": 150.0,
+    "timestamp": "2026-12-05T09:26:46.426765Z",
+    "schema_version": 2,
+    "payload": {
+      "order_id": "ORD-1030",
+      "priority": "URGENT",
+      "reason": "URGENT_ORDER"
+    }
+  }
+}

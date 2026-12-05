@@ -1,23 +1,31 @@
 {
-  "message_id": "MSG-FIXTURE-TASK_BID",
-  "correlation_id": "TASK-501",
-  "event": "TASK_BID",
-  "sender": "zone-agent-A",
-  "timestamp": "2026-12-01T17:26:00Z",
-  "expires_at": "2026-12-01T17:26:10Z",
-  "schema_version": 1,
-  "payload": {
-    "bid_id": "BID-0031",
-    "task_id": "TASK-501",
-    "bidder_zone": "A",
-    "worker_id": "W1",
-    "score": 0.31,
-    "terms": {
-      "distance": 0.4,
-      "workload": 0.2,
-      "congestion": 0.1,
-      "suitability": 0.05
-    },
-    "eta_s": 42
+  "topic": "biohive/zones/C/bids",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-TASK_BID",
+    "correlation_id": "TASK-506",
+    "causation_id": "MSG-e5671990-000863",
+    "event": "TASK_BID",
+    "sender": "zone-agent-A",
+    "sim_time": 1.0,
+    "expires_at_sim": 6.0,
+    "timestamp": "2026-12-05T09:26:41.887669Z",
+    "schema_version": 2,
+    "payload": {
+      "bid_id": "BID-A-HOLD-000001",
+      "task_id": "TASK-506",
+      "bidder_zone": "A",
+      "worker_id": "R1",
+      "components": {
+        "t_travel": 40.0,
+        "t_queue": 0.0,
+        "t_cong": 0.0,
+        "t_handle": 20.0,
+        "load": 0.0,
+        "cap_match": 1.0,
+        "battery_penalty": 0.0
+      },
+      "bidder_cost_s": 60.0,
+      "hold_until_sim": 4.0
+    }
   }
 }

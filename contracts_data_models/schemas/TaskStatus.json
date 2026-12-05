@@ -9,16 +9,27 @@
         "RESERVED",
         "ACCEPTED",
         "IN_PROGRESS",
+        "ON_HOLD",
         "COMPLETED",
         "CANCELLED",
         "FAILED"
       ],
       "title": "TaskState",
       "type": "string"
+    },
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
     }
   },
   "additionalProperties": false,
-  "description": "TASK_STATUS: any state change plus optional progress.",
+  "description": "TASK_STATUS: any state change of a task, published by the ledger.",
   "properties": {
     "task_id": {
       "title": "Task Id",
@@ -26,6 +37,28 @@
     },
     "state": {
       "$ref": "#/$defs/TaskState"
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TaskState"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "owner_zone": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ZoneId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "worker_id": {
       "anyOf": [
@@ -38,13 +71,6 @@
       ],
       "default": null,
       "title": "Worker Id"
-    },
-    "progress": {
-      "default": 0.0,
-      "maximum": 1,
-      "minimum": 0,
-      "title": "Progress",
-      "type": "number"
     },
     "reason": {
       "anyOf": [

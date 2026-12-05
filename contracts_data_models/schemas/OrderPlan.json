@@ -84,18 +84,17 @@
       "title": "Tasks",
       "type": "array"
     },
-    "due_at": {
+    "due_sim": {
       "anyOf": [
         {
-          "format": "date-time",
-          "type": "string"
+          "type": "number"
         },
         {
           "type": "null"
         }
       ],
       "default": null,
-      "title": "Due At"
+      "title": "Due Sim"
     }
   },
   "required": [

@@ -1,24 +1,30 @@
 {
-  "message_id": "MSG-FIXTURE-TASK_ADVERTISEMENT",
-  "correlation_id": "TASK-501",
-  "event": "TASK_ADVERTISEMENT",
-  "sender": "zone-agent-C",
-  "timestamp": "2026-12-01T17:26:00Z",
-  "expires_at": "2026-12-01T17:26:30Z",
-  "schema_version": 1,
-  "payload": {
-    "task_id": "TASK-501",
-    "source_zone": "C",
-    "task_type": "PICKING",
-    "location": "C-04",
-    "priority": "HIGH",
-    "estimated_duration": 8,
-    "required_capabilities": [
-      "PICKING"
-    ],
-    "assistance_required": 1,
-    "deadline": "2026-12-01T17:40:00Z",
-    "bid_window_s": 2.0,
-    "hops": 0
+  "topic": "biohive/zones/A/advertisements",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-TASK_ADVERTISEMENT",
+    "correlation_id": "ORD-3005",
+    "causation_id": null,
+    "event": "TASK_ADVERTISEMENT",
+    "sender": "zone-agent-C",
+    "sim_time": 1.0,
+    "expires_at_sim": 11.0,
+    "timestamp": "2026-12-05T09:26:41.876421Z",
+    "schema_version": 2,
+    "payload": {
+      "task_id": "TASK-506",
+      "batch_id": null,
+      "origin_zone": "C",
+      "task_type": "PICKING",
+      "location": "C-03",
+      "priority": "NORMAL",
+      "estimated_duration_s": 20.0,
+      "required_capabilities": [
+        "PICKING"
+      ],
+      "deadline_sim": 120.0,
+      "bid_window_s": 2.0,
+      "hops": 0,
+      "radius": 1
+    }
   }
 }

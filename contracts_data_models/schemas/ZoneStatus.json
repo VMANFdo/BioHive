@@ -1,13 +1,15 @@
 {
   "$defs": {
-    "AgentState": {
+    "AgentMode": {
+      "description": "Operating mode of an agent (spec 25 and 7/12).",
       "enum": [
-        "ONLINE",
-        "DEGRADED",
+        "NORMAL",
         "AUTONOMOUS",
+        "DEGRADED",
+        "CUSTODY",
         "OFFLINE"
       ],
-      "title": "AgentState",
+      "title": "AgentMode",
       "type": "string"
     },
     "ZoneId": {
@@ -22,18 +24,17 @@
     }
   },
   "additionalProperties": false,
-  "description": "ZONE_STATUS (retained)",
+  "description": "ZONE_STATUS (retained, 1 Hz and on significant change)",
   "properties": {
     "zone": {
       "$ref": "#/$defs/ZoneId"
     },
-    "state": {
-      "$ref": "#/$defs/AgentState"
+    "mode": {
+      "$ref": "#/$defs/AgentMode"
     },
-    "workload": {
-      "maximum": 1,
+    "load": {
       "minimum": 0,
-      "title": "Workload",
+      "title": "Load",
       "type": "number"
     },
     "pending_tasks": {
@@ -56,6 +57,16 @@
       "title": "Workers Available",
       "type": "integer"
     },
+    "loans_in": {
+      "default": 0,
+      "title": "Loans In",
+      "type": "integer"
+    },
+    "loans_out": {
+      "default": 0,
+      "title": "Loans Out",
+      "type": "integer"
+    },
     "active_signals": {
       "items": {
         "type": "string"
@@ -63,21 +74,20 @@
       "title": "Active Signals",
       "type": "array"
     },
-    "last_updated": {
-      "format": "date-time",
-      "title": "Last Updated",
-      "type": "string"
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
     }
   },
   "required": [
     "zone",
-    "state",
-    "workload",
+    "mode",
+    "load",
     "pending_tasks",
     "active_tasks",
     "workers_total",
     "workers_available",
-    "last_updated"
+    "sim_time"
   ],
   "title": "ZoneStatus",
   "type": "object"

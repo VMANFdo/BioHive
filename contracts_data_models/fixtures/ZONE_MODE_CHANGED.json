@@ -1,0 +1,21 @@
+{
+  "topic": "biohive/zones/A/status",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-ZONE_MODE_CHANGED",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "ZONE_MODE_CHANGED",
+    "sender": "zone-agent-A",
+    "sim_time": 32.0,
+    "expires_at_sim": 62.0,
+    "timestamp": "2026-12-05T09:26:45.965902Z",
+    "schema_version": 2,
+    "payload": {
+      "zone": "A",
+      "mode": "CUSTODY",
+      "previous": "NORMAL",
+      "reason": "HOLDING_NEIGHBOUR_TASKS",
+      "sim_time": 32.0
+    }
+  }
+}

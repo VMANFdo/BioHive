@@ -32,6 +32,18 @@
     "threshold": {
       "title": "Threshold",
       "type": "integer"
+    },
+    "minutes_to_stockout": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Minutes To Stockout"
     }
   },
   "required": [

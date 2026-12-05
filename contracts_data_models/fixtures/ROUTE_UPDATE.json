@@ -1,23 +1,29 @@
 {
-  "message_id": "MSG-FIXTURE-ROUTE_UPDATE",
-  "correlation_id": "TASK-501",
-  "event": "ROUTE_UPDATE",
-  "sender": "movement-engine",
-  "timestamp": "2026-12-01T17:26:00Z",
-  "expires_at": "2026-12-01T17:26:30Z",
-  "schema_version": 1,
-  "payload": {
-    "worker_id": "W1",
-    "task_id": "TASK-501",
-    "path": [
-      "A-HUB",
-      "C-HUB",
-      "C-02"
-    ],
-    "distance_m": 56.0,
-    "cost": 71.4,
-    "congestion_cost": 15.4,
-    "risk_cost": 0.0,
-    "reason": "CONGESTION"
+  "topic": "biohive/movement/routes",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-ROUTE_UPDATE",
+    "correlation_id": "TASK-501",
+    "causation_id": null,
+    "event": "ROUTE_UPDATE",
+    "sender": "movement-engine",
+    "sim_time": 120.0,
+    "expires_at_sim": 150.0,
+    "timestamp": "2026-12-05T09:26:46.435541Z",
+    "schema_version": 2,
+    "payload": {
+      "worker_id": "W1",
+      "task_id": "TASK-501",
+      "path": [
+        "A-HUB",
+        "C-HUB",
+        "C-02"
+      ],
+      "distance_m": 56.0,
+      "time_s": 46.7,
+      "cost": 71.4,
+      "congestion_cost": 15.4,
+      "risk_cost": 0.0,
+      "reason": "CONGESTION"
+    }
   }
 }

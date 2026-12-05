@@ -12,7 +12,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "TASK_RESERVED: winner chosen; lease starts.",
+  "description": "TASK_RESERVED: ledger record of a reservation (informational, for dashboard / 04).",
   "properties": {
     "task_id": {
       "title": "Task Id",
@@ -32,10 +32,9 @@
     "owner_zone": {
       "$ref": "#/$defs/ZoneId"
     },
-    "lease_expires_at": {
-      "format": "date-time",
-      "title": "Lease Expires At",
-      "type": "string"
+    "lease_expires_sim": {
+      "title": "Lease Expires Sim",
+      "type": "number"
     },
     "losing_bids": {
       "items": {
@@ -51,7 +50,7 @@
     "worker_id",
     "worker_zone",
     "owner_zone",
-    "lease_expires_at"
+    "lease_expires_sim"
   ],
   "title": "TaskReserved",
   "type": "object"

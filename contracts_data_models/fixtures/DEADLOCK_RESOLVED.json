@@ -1,0 +1,25 @@
+{
+  "topic": "biohive/movement/alerts",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-DEADLOCK_RESOLVED",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "DEADLOCK_RESOLVED",
+    "sender": "movement-engine",
+    "sim_time": 120.0,
+    "expires_at_sim": 150.0,
+    "timestamp": "2026-12-05T09:26:46.436297Z",
+    "schema_version": 2,
+    "payload": {
+      "alert_id": "MVA-0003",
+      "node": "C-04",
+      "worker_ids": [
+        "W3",
+        "R3",
+        "W9"
+      ],
+      "kind": "BACKOFF",
+      "severity": "INFO"
+    }
+  }
+}
