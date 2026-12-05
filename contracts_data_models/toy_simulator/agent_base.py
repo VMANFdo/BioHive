@@ -48,6 +48,7 @@ class BaseAgent:
             env = Envelope.model_validate_json(wire)
         except Exception as exc:
             self.bus.errors.append((self.name, topic, repr(exc)))
+            return
         if env.sender == self.name:
             return
         handlers = self._handlers.get(env.event)

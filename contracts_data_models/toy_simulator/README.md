@@ -52,5 +52,5 @@ sim.run_until(lambda: sim.order_status("ORD-1024") == "READY_FOR_DISPATCH")
 ## Limits to know
 
 - `TASK_RESERVED` carries no location, so a worker that missed `TASK_CREATED` ignores the reservation.
-- A message that fails validation raises `UnboundLocalError` in `BaseAgent._on_wire`.
+- A message that fails validation is recorded in `bus.errors` and dropped.
 - The backend stub remembers completed tasks in memory only.

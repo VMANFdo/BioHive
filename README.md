@@ -15,7 +15,7 @@ database is the authority for stock and task ownership.
 | Toy simulator (in-memory broker, simulated workers, stub agents) | Implemented |
 | Real components (zone agents, backend services, movement engine) | Not built yet; stubs stand in |
 | MQTT broker integration, REST API, React dashboard | Not built yet |
-| Tests | 19 of 21 pass (see [Known issues](#known-issues)) |
+| Tests | All 22 pass on `dev` |
 
 ## Architecture
 
@@ -59,15 +59,4 @@ No MQTT broker or database server is needed: the demo uses an in-memory bus and 
 | `dev` | Integration branch; feature branches are merged here by pull request |
 | `data_models` | Data contract work, merged into `dev` (PR #1) |
 | `toy_agent_simulation` | Simulator work, merged into `dev` (PR #2) |
-
-## Known issues
-
-As of 5 December 2026, on `dev`:
-
-1. Two tests fail (`test_every_event_has_payload_model_and_topic`, `test_routing_rules`). They still
-   expect the topics from before worker and signal topics gained a key.
-2. The committed `fixtures/` and `schemas/` are out of date with the code (topics, retain flags,
-   expiry times). `python export.py` regenerates them.
-3. `BaseAgent._on_wire` in the simulator raises `UnboundLocalError` on a message that fails
-   validation, after recording the error. A `return` is missing in the `except` block.
-4. `__pycache__/` files are committed and there is no `.gitignore`.
+| `updated_data_models_and_contracts` | Contract rework in progress, not merged. Its tests, export and demo do not run yet |

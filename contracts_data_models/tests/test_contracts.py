@@ -22,8 +22,7 @@ HERE = Path(__file__).parent.parent
 def test_every_event_has_payload_model_and_topic():
     for e in Event:
         assert e in PAYLOAD_MODELS, e
-        zone = "C"
-        assert topics.topic_for(e, zone).startswith("biohive/")
+        assert topics.topic_for(e, "C", "key").startswith("biohive/")
 
 
 def test_fixtures_exist_and_validate():
@@ -65,14 +64,27 @@ def test_expiry_and_dedup():
 
 
 def test_routing_rules():
-    assert topics.topic_for(Event.CONGESTION, "C") == "biohive/zones/C/signals"
+    assert topics.topic_for(Event.CONGESTION, "C", "C-04") == "biohive/zones/C/signals/C-04"
+    assert topics.topic_for(Event.WORKER_STATUS, key="W7") == "biohive/workers/W7/status"
     assert topics.topic_for(Event.TASK_BID) == "biohive/tasks/bids"
     with pytest.raises(ValueError):
-        topics.topic_for(Event.CONGESTION)          # zone required
+        topics.topic_for(Event.CONGESTION, key="C-04")   # zone required
+    with pytest.raises(ValueError):
+        topics.topic_for(Event.CONGESTION, "C")          # key required
     assert topics.qos_for(Event.WORKER_LOCATION) == 0
     assert topics.qos_for(Event.TASK_RESERVED) == 2
     assert topics.retain_for(Event.ZONE_STATUS)
     assert not topics.retain_for(Event.TASK_BID)
+
+
+def test_invalid_message_is_recorded_not_raised():
+    from toy_simulator import BaseAgent, InMemoryBus, SimClock
+    clock = SimClock()
+    bus = InMemoryBus(clock)
+    BaseAgent("x", bus, clock).listen("#")
+    bus.publish_raw("biohive/sim", "{}")
+    bus.pump()
+    assert len(bus.errors) == 1
 
 
 # ---------------------------------------------------------- state machine

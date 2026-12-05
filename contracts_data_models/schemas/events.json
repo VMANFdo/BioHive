@@ -99,80 +99,80 @@
   },
   "CONGESTION": {
     "payload_model": "Signal",
-    "topic": "biohive/zones/C/signals",
+    "topic": "biohive/zones/{zone}/signals/{key}",
     "qos": 1,
     "retain": true,
     "ttl_s": 60
   },
   "CONGESTION_CLEARED": {
     "payload_model": "Signal",
-    "topic": "biohive/zones/C/signals",
+    "topic": "biohive/zones/{zone}/signals/{key}",
     "qos": 1,
-    "retain": false,
+    "retain": true,
     "ttl_s": 30
   },
   "WORKLOAD_SPIKE": {
     "payload_model": "Signal",
-    "topic": "biohive/zones/C/signals",
+    "topic": "biohive/zones/{zone}/signals/{key}",
     "qos": 1,
     "retain": true,
     "ttl_s": 60
   },
   "LOW_STOCK": {
     "payload_model": "Signal",
-    "topic": "biohive/zones/C/signals",
+    "topic": "biohive/zones/{zone}/signals/{key}",
     "qos": 1,
     "retain": false,
     "ttl_s": 30
   },
   "EQUIPMENT_FAILURE": {
     "payload_model": "Signal",
-    "topic": "biohive/zones/A/signals",
+    "topic": "biohive/zones/{zone}/signals/{key}",
     "qos": 1,
     "retain": true,
     "ttl_s": 30
   },
   "ASSISTANCE_REQUEST": {
     "payload_model": "AssistanceRequest",
-    "topic": "biohive/zones/C/assistance",
+    "topic": "biohive/zones/{zone}/assistance",
     "qos": 1,
     "retain": false,
     "ttl_s": 30
   },
   "ASSISTANCE_OFFER": {
     "payload_model": "AssistanceOffer",
-    "topic": "biohive/zones/C/assistance",
+    "topic": "biohive/zones/{zone}/assistance",
     "qos": 1,
     "retain": false,
     "ttl_s": 30
   },
   "WORKER_STATUS": {
     "payload_model": "WorkerStatusMsg",
-    "topic": "biohive/workers/status",
+    "topic": "biohive/workers/{key}/status",
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 15
+  },
+  "WORKER_OFFLINE": {
+    "payload_model": "WorkerStatusMsg",
+    "topic": "biohive/workers/{key}/status",
     "qos": 1,
     "retain": true,
     "ttl_s": 30
   },
-  "WORKER_OFFLINE": {
-    "payload_model": "WorkerStatusMsg",
-    "topic": "biohive/workers/status",
-    "qos": 1,
-    "retain": false,
-    "ttl_s": 30
-  },
   "WORKER_LOCATION": {
     "payload_model": "WorkerLocation",
-    "topic": "biohive/workers/location",
+    "topic": "biohive/workers/{key}/location",
     "qos": 0,
     "retain": false,
     "ttl_s": 5
   },
   "ZONE_STATUS": {
     "payload_model": "ZoneStatus",
-    "topic": "biohive/zones/C/status",
+    "topic": "biohive/zones/{zone}/status",
     "qos": 1,
     "retain": true,
-    "ttl_s": 30
+    "ttl_s": 15
   },
   "AGENT_HEARTBEAT": {
     "payload_model": "AgentHeartbeat",
@@ -225,7 +225,7 @@
   },
   "INVENTORY_ALERT": {
     "payload_model": "InventoryAlert",
-    "topic": "biohive/zones/C/inventory",
+    "topic": "biohive/zones/{zone}/inventory",
     "qos": 1,
     "retain": false,
     "ttl_s": 30

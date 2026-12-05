@@ -16,7 +16,7 @@ contracts_data_models/
   export.py             regenerates fixtures/ and schemas/ from the models
   fixtures/             one valid example message per event (40 files) - use as mocks
   schemas/              JSON Schema per model - use to generate TypeScript for the React dashboard
-  tests/                21 tests: messages, routing, state machine, database rules
+  tests/                22 tests: messages, routing, simulator, state machine, database rules
 ```
 
 ## Quick start
@@ -27,7 +27,7 @@ Run from `contracts_data_models/`:
 pip install -r requirements.txt
 python seed.py biohive.db --with-sample-order   # creates the DB with ORD-1024 and TASK-501..503
 python export.py                                 # regenerate fixtures and schemas
-python -m pytest -q                              # currently 19 pass, 2 fail (outdated topic tests)
+python -m pytest -q                              # all 22 tests should pass
 ```
 
 ## Send and receive a message (Python, any component)

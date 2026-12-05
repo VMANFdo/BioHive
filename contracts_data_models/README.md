@@ -15,7 +15,7 @@ Run all commands from this folder.
 | `schemas/` | JSON Schema for each payload model, the envelope, and the `events.json` catalogue |
 | `toy_simulator/` | In-memory broker, simulated workers and stub agents |
 | `run_demo.py` | Runs a simulator scenario and prints the message timeline |
-| `tests/` | 21 contract, state machine and database tests |
+| `tests/` | 22 contract, simulator, state machine and database tests |
 
 ## Commands
 
@@ -27,5 +27,3 @@ python -m pytest -q                             # note: one test runs export.py,
 python run_demo.py --scenario happy             # also: worker-failure, lease-expiry, stock-conflict
 python run_demo.py --verbose                    # include telemetry
 ```
-
-Tests currently show 19 passed, 2 failed (outdated topic expectations).
