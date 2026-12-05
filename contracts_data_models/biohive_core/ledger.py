@@ -1,0 +1,799 @@
+"""Ledger API (spec v2.0 §12.8, components 02 + 10): the ONLY way agents change shared state.
+
+The Ledger enforces consistency rules. It makes no allocation, routing or cooperation
+decision: those stay in the agents. Every command
+  * runs in one database transaction (all or nothing)
+  * uses compare-and-set on version columns; a lost race raises Conflict
+  * raises Rejected when a rule is broken (not owner, worker busy, illegal transition ...)
+  * is idempotent when given an idempotency key
+
+    ledger = Ledger(db, Config(), publish=callback)
+    ok, reason = ledger.accept_order("ORD-1", [("SKU-101", 2)], "HIGH", now=0)
+    tasks = ledger.plan_order("ORD-1", now=0)
+    rsv = ledger.reserve_task("TASK-501", "W1", caller_zone="A", expected_version=2, now=1)
+
+`publish(event, payload_model, correlation_id)` is called after each successful command so the
+caller can put TASK_STATUS / TASK_RESERVED / LEASE_EXPIRED ... on the bus.
+"""
+from __future__ import annotations
+
+import itertools
+import json
+import re
+from typing import Callable, Iterable, Mapping, Optional
+
+from biohive_contracts import Config
+from biohive_contracts.enums import (
+    Event, InventoryTxnType as Tx, Priority, TaskState as S, TaskType, WorkerStatus, ZoneId,
+)
+from biohive_contracts.models import (
+    InventoryEvent, LeaseEvent, ReturnToStockCreated, ShortPick, TaskReserved, TaskStatus, WorkerLoan,
+)
+from biohive_contracts.state_machine import (
+    LEASED_STATES, WAITING_STATES, IllegalTransition, assert_transition, is_final,
+)
+
+from .db import Db
+
+DEFAULT_DUE_S = {"URGENT": 180.0, "HIGH": 300.0, "NORMAL": 600.0, "LOW": 1200.0}
+BLOCKED = {WorkerStatus.PAUSED.value, WorkerStatus.BREAK.value, WorkerStatus.OFFLINE.value,
+           WorkerStatus.UNAVAILABLE.value}
+STAGING = "STAGING-01"
+STORAGE_TYPES = ("RACK", "SHELF")
+
+Publish = Callable[[Event, object, Optional[str]], None]
+
+
+class LedgerError(Exception):
+    pass
+
+
+class Conflict(LedgerError):
+    """Compare-and-set lost: someone changed the row after you read it. Re-read and decide again."""
+
+
+class Rejected(LedgerError):
+    """A consistency rule refused the command."""
+
+
+class Ledger:
+    def __init__(self, db: Db, cfg: Optional[Config] = None, publish: Optional[Publish] = None,
+                 actor: str = "ledger"):
+        self.db, self.cfg, self.actor = db, cfg or Config(), actor
+        self.publish: Publish = publish or (lambda *a, **k: None)
+        self._counters: dict[str, itertools.count] = {}
+        self.available = True          # simulator can take the ledger "down" (DATABASE_DOWN)
+        self._pending: list = []
+
+    # ================================================================ helpers
+    def _next(self, prefix: str, table: str, col: str, width: int = 5) -> str:
+        """Deterministic ids: PREFIX-<n>, continuing after the largest id already in the table.
+        (PostgreSQL deployments with several ledger processes should switch to sequences.)"""
+        if prefix not in self._counters:
+            nums = []
+            for r in self.db.all(f"SELECT {col} AS v FROM {table}"):
+                m = re.match(rf"{prefix}-(\d+)$", r["v"] or "")
+                if m:
+                    nums.append(int(m.group(1)))
+            self._counters[prefix] = itertools.count(max(nums, default=500 if prefix == "TASK" else 0) + 1)
+        n = next(self._counters[prefix])
+        return f"TASK-{n}" if prefix == "TASK" else f"{prefix}-{n:0{width}d}"
+
+    def _check_up(self) -> None:
+        if not self.available:
+            raise LedgerError("LEDGER_UNAVAILABLE")
+
+    def _txn(self, tx: Tx, sku: str, qty: int, now: float, location: Optional[str] = None,
+             to_location: Optional[str] = None, order_id: Optional[str] = None,
+             task_id: Optional[str] = None, key: Optional[str] = None, publish_as: Optional[Event] = None) -> str:
+        txn_id = self._next("TXN", "inventory_transactions", "txn_id", 6)
+        self.db.execute("INSERT INTO inventory_transactions (txn_id, txn_type, sku, location_id, to_location, quantity, "
+                        "order_id, task_id, actor, sim_time, idempotency_key) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                        (txn_id, tx.value, sku, location, to_location, qty, order_id, task_id, self.actor, now, key))
+        if publish_as:
+            self._pending.append((publish_as, InventoryEvent(txn_id=txn_id, txn_type=tx, sku=sku, location_id=location,
+                                                             to_location=to_location, quantity=qty, order_id=order_id,
+                                                             task_id=task_id), order_id))
+        return txn_id
+
+    def _move(self, sku: str, src: str, dst: str, qty: int, release_reserved_at_src: bool) -> None:
+        """Move on_hand from src to dst. If release_reserved_at_src, the moved units were reserved at src."""
+        res = qty if release_reserved_at_src else 0
+        n = self.db.rowcount("UPDATE inventory SET on_hand = on_hand - ?, reserved = reserved - ?, version = version + 1 "
+                             "WHERE sku = ? AND location_id = ? AND on_hand >= ? AND reserved >= ?",
+                             (qty, res, sku, src, qty, res))
+        if n != 1:
+            raise Rejected(f"STOCK_MOVE_FAILED {sku} {src}->{dst} x{qty}")
+        self._add_on_hand(sku, dst, qty)
+
+    def _add_on_hand(self, sku: str, loc: str, qty: int) -> None:
+        if self.db.rowcount("UPDATE inventory SET on_hand = on_hand + ?, version = version + 1 WHERE sku = ? AND location_id = ?",
+                            (qty, sku, loc)) == 0:
+            self.db.execute("INSERT INTO inventory (sku, location_id, on_hand, reserved, version, updated_sim) VALUES (?,?,?,0,1,0)",
+                            (sku, loc, qty))
+
+    def _history(self, task_id: str, src: Optional[str], dst: str, actor: str, reason: Optional[str], now: float,
+                 causation: Optional[str] = None) -> None:
+        self.db.execute("INSERT INTO task_history VALUES (?,?,?,?,?,?,?)", (task_id, src, dst, actor, reason, causation, now))
+
+    def _flush(self) -> None:
+        pending, self._pending = self._pending, []
+        for ev, payload, corr in pending:
+            self.publish(ev, payload, corr)
+
+    def _begin(self) -> None:
+        self._check_up()
+        self._pending: list = []
+
+    def task(self, task_id: str) -> Optional[dict]:
+        return self.db.one("SELECT * FROM tasks WHERE task_id = ?", (task_id,))
+
+    def owned_tasks(self, zone: str) -> list[dict]:
+        """Read model for a Zone Agent: its non-final tasks (the database is the authority)."""
+        self._check_up()
+        return self.db.all("SELECT * FROM tasks WHERE owner_zone = ? AND state NOT IN ('COMPLETED','CANCELLED','FAILED') "
+                           "ORDER BY task_id", (str(zone),))
+
+    def open_tasks(self) -> list[dict]:
+        self._check_up()
+        return self.db.all("SELECT * FROM tasks WHERE state NOT IN ('COMPLETED','CANCELLED','FAILED') ORDER BY task_id")
+
+    def _task_or_raise(self, task_id: str) -> dict:
+        t = self.task(task_id)
+        if t is None:
+            raise Rejected(f"UNKNOWN_TASK {task_id}")
+        return t
+
+    def _set_state(self, t: dict, dst: S, actor: str, now: float, reason: Optional[str] = None,
+                   extra: Optional[Mapping] = None, reassign: bool = False, causation: Optional[str] = None) -> dict:
+        """CAS a task to dst. extra = other columns to set. Returns the updated row."""
+        src = S(t["state"])
+        try:
+            assert_transition(src, dst)
+        except IllegalTransition as exc:
+            raise Rejected(str(exc)) from exc
+        cols = {"state": dst.value, "updated_sim": now, **(extra or {})}
+        sets = ", ".join(f"{k} = ?" for k in cols) + ", version = version + 1"
+        if reassign:
+            sets += ", reassign_count = reassign_count + 1"
+        n = self.db.rowcount(f"UPDATE tasks SET {sets} WHERE task_id = ? AND version = ? AND state = ?",
+                             (*cols.values(), t["task_id"], t["version"], src.value))
+        if n != 1:
+            raise Conflict(f"{t['task_id']} changed (expected v{t['version']} {src})")
+        self._history(t["task_id"], src.value, dst.value, actor, reason, now, causation)
+        new = self.task(t["task_id"])
+        self._pending.append((Event.TASK_STATUS, TaskStatus(
+            task_id=new["task_id"], state=dst, previous=src, owner_zone=ZoneId(new["owner_zone"]),
+            worker_id=new["assigned_worker"], reason=reason), new["order_id"] or new["task_id"]))
+        return new
+
+    @staticmethod
+    def _require(t: dict, *states: S) -> None:
+        """Each command accepts only its own source states. The state machine alone is not enough:
+        e.g. ACCEPTED -> AVAILABLE is legal for a lost worker but must never happen through no_bids()."""
+        if S(t["state"]) not in states:
+            raise Rejected(f"WRONG_STATE {t['task_id']} is {t['state']}, command needs {'/'.join(s.value for s in states)}")
+
+    def _owner(self, t: dict, caller_zone: Optional[str]) -> None:
+        if caller_zone is not None and t["owner_zone"] != str(caller_zone):
+            raise Rejected(f"NOT_OWNER {caller_zone} is not owner of {t['task_id']} ({t['owner_zone']})")
+
+    def _idempotent(self, key: Optional[str], command: str, now: float) -> Optional[dict]:
+        """Return the stored result if this key was applied already, else record it."""
+        if key is None:
+            return None
+        row = self.db.one("SELECT result FROM ledger_commands WHERE idempotency_key = ?", (key,))
+        if row is not None:
+            return json.loads(row["result"] or "{}") | {"duplicate": True}
+        self.db.execute("INSERT INTO ledger_commands VALUES (?,?,?,?)", (key, command, None, now))
+        return None
+
+    def _store_result(self, key: Optional[str], result: dict) -> None:
+        if key is not None:
+            self.db.execute("UPDATE ledger_commands SET result = ? WHERE idempotency_key = ?", (json.dumps(result), key))
+
+    # ================================================================ orders and inventory (02, 03)
+    def atp(self, sku: str) -> int:
+        return int(self.db.scalar("SELECT atp FROM v_atp WHERE sku = ?", (sku,)) or 0)
+
+    def accept_order(self, order_id: str, lines: Iterable[tuple[str, int]], priority: str | Priority = "NORMAL",
+                     now: float = 0.0, due_sim: Optional[float] = None) -> tuple[bool, str]:
+        """Validate and SOFT-reserve stock at SKU level (two-step reservation, step 1)."""
+        self._begin()
+        priority = Priority(priority).value
+        merged: dict[str, int] = {}
+        for sku, qty in lines:
+            if qty <= 0:
+                return self._reject_order(order_id, priority, now, f"INVALID_QUANTITY: {sku} x{qty}")
+            merged[sku] = merged.get(sku, 0) + int(qty)
+        if self.db.one("SELECT 1 AS x FROM orders WHERE order_id = ?", (order_id,)):
+            return False, "DUPLICATE_ORDER"
+        due = due_sim if due_sim is not None else now + DEFAULT_DUE_S[priority]
+        try:
+            with self.db.tx():
+                for sku in merged:
+                    if not self.db.one("SELECT 1 AS x FROM products WHERE sku = ?", (sku,)):
+                        raise Rejected(f"UNKNOWN_SKU: {sku}")
+                self.db.execute("INSERT INTO orders (order_id, priority, status, arrival_sim, due_sim) VALUES (?,?,?,?,?)",
+                                (order_id, priority, "RESERVED", now, due))
+                for line, (sku, qty) in enumerate(merged.items(), start=1):
+                    if self.atp(sku) < qty:
+                        raise Rejected(f"INSUFFICIENT_STOCK: {sku} x{qty} (atp {self.atp(sku)})")
+                    self.db.execute("INSERT INTO sku_reservations VALUES (?,?,?,?)", (order_id, sku, qty, "SOFT"))
+                    self.db.execute("INSERT INTO order_items VALUES (?,?,?,?,?)", (order_id, line, sku, qty, 0))
+                    self._txn(Tx.SOFT_RESERVE, sku, qty, now, order_id=order_id, publish_as=Event.INVENTORY_RESERVED)
+                self.db.execute("INSERT INTO order_status_history VALUES (?,?,?,?)", (order_id, "RESERVED", now, None))
+        except Rejected as exc:
+            self._pending = []
+            return self._reject_order(order_id, priority, now, str(exc))
+        self._flush()
+        return True, "RESERVED"
+
+    def _reject_order(self, order_id: str, priority: str, now: float, reason: str) -> tuple[bool, str]:
+        if not self.db.one("SELECT 1 AS x FROM orders WHERE order_id = ?", (order_id,)):
+            with self.db.tx():
+                self.db.execute("INSERT INTO orders (order_id, priority, status, arrival_sim, reason) VALUES (?,?,?,?,?)",
+                                (order_id, priority, "REJECTED", now, reason))
+                self.db.execute("INSERT INTO order_status_history VALUES (?,?,?,?)", (order_id, "REJECTED", now, reason))
+        return False, reason
+
+    def plan_order(self, order_id: str, now: float, zone_rank: Optional[Mapping[str, float]] = None,
+                   zone_preference: Optional[list[str]] = None) -> list[dict]:
+        """Bind soft reservations to locations and create one PICKING task per location chunk
+        (two-step reservation, step 2). zone_rank: lower = preferred (e.g. forecast load)."""
+        self._begin()
+        order = self.db.one("SELECT * FROM orders WHERE order_id = ?", (order_id,))
+        if order is None or order["status"] != "RESERVED":
+            raise Rejected(f"ORDER_NOT_PLANNABLE {order_id} ({order and order['status']})")
+        pref = {z: i for i, z in enumerate(zone_preference or [])}
+        rank = lambda z: (pref.get(z, 99), (zone_rank or {}).get(z, 0.0))
+        created: list[dict] = []
+        with self.db.tx():
+            for soft in self.db.all("SELECT * FROM sku_reservations WHERE order_id = ? AND status = 'SOFT'", (order_id,)):
+                need = soft["qty_soft"]
+                cands = self.db.all(
+                    "SELECT i.location_id, i.on_hand - i.reserved AS avail, i.version, l.zone_id, l.graph_node "
+                    "FROM inventory i JOIN locations l ON l.location_id = i.location_id "
+                    "WHERE i.sku = ? AND l.type IN ('RACK','SHELF') AND i.on_hand - i.reserved > 0", (soft["sku"],))
+                cands.sort(key=lambda c: (rank(c["zone_id"]), -c["avail"], c["location_id"]))
+                for c in cands:
+                    if need == 0:
+                        break
+                    q = min(need, c["avail"])
+                    if self.db.rowcount("UPDATE inventory SET reserved = reserved + ?, version = version + 1 "
+                                        "WHERE sku = ? AND location_id = ? AND version = ?",
+                                        (q, soft["sku"], c["location_id"], c["version"])) != 1:
+                        raise Conflict(f"inventory {soft['sku']}@{c['location_id']} changed")
+                    task = self._create_task(order_id=order_id, task_type=TaskType.PICKING, owner_zone=c["zone_id"],
+                                             location_id=c["location_id"], graph_node=c["graph_node"], sku=soft["sku"],
+                                             qty=q, priority=order["priority"], deadline=order["due_sim"], now=now)
+                    self._txn(Tx.BIND, soft["sku"], q, now, location=c["location_id"], order_id=order_id,
+                              task_id=task["task_id"], publish_as=Event.INVENTORY_BOUND)
+                    created.append(task)
+                    need -= q
+                if need:
+                    raise Rejected(f"CANNOT_BIND {soft['sku']} short by {need}")
+                self.db.execute("UPDATE sku_reservations SET qty_soft = 0, status = 'BOUND' WHERE order_id = ? AND sku = ?",
+                                (order_id, soft["sku"]))
+            self.db.execute("UPDATE orders SET status = 'PLANNED' WHERE order_id = ?", (order_id,))
+            self.db.execute("INSERT INTO order_status_history VALUES (?,?,?,?)", (order_id, "PLANNED", now, None))
+        self._flush()
+        return created
+
+    def _create_task(self, *, order_id: Optional[str], task_type: TaskType, owner_zone: str, location_id: str,
+                     graph_node: str, sku: Optional[str], qty: int, priority: str, deadline: Optional[float], now: float,
+                     source_location: Optional[str] = None, caps: str = "PICKING", est_s: float = 20.0) -> dict:
+        task_id = self._next("TASK", "tasks", "task_id")
+        self.db.execute(
+            "INSERT INTO tasks (task_id, order_id, task_type, state, priority, owner_zone, location_id, source_location, "
+            "graph_node, sku, quantity, remaining_qty, required_caps, est_duration_s, deadline_sim, created_sim, updated_sim) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (task_id, order_id, task_type.value, "CREATED", priority, owner_zone, location_id, source_location, graph_node,
+             sku, qty, qty, caps, est_s, deadline, now, now))
+        self._history(task_id, None, "CREATED", self.actor, None, now)
+        return self._set_state(self.task(task_id), S.AVAILABLE, self.actor, now, "VALIDATED")
+
+    # ================================================================ workers (04)
+    def update_worker(self, worker_id: str, now: float, status: Optional[str] = None, node: Optional[str] = None,
+                      battery: Optional[float] = None, load: Optional[float] = None, zone: Optional[str] = None) -> None:
+        """Telemetry written by the Worker Manager (04). Commitments (active_task_id) are NOT touched."""
+        if not self.available:
+            return
+        sets, vals = ["last_seen_sim = ?"], [now]
+        for col, v in (("status", status), ("location_node", node), ("battery", battery), ("load", load), ("zone_id", zone)):
+            if v is not None:
+                sets.append(f"{col} = ?")
+                vals.append(str(v) if col in ("status", "zone_id") else v)
+        self.db.execute(f"UPDATE worker_status SET {', '.join(sets)} WHERE worker_id = ?", (*vals, worker_id))
+
+    def worker(self, worker_id: str) -> Optional[dict]:
+        return self.db.one("SELECT w.*, s.* FROM workers w JOIN worker_status s USING (worker_id) WHERE worker_id = ?",
+                           (worker_id,))
+
+    # ================================================================ bid holds (C3)
+    def place_hold(self, worker_id: str, task_id: str, zone: str, until: float, now: float) -> Optional[str]:
+        """Hold a worker for one open bid. Returns hold_id, or None if the worker is busy or already held."""
+        self._begin()
+        with self.db.tx():
+            self.db.execute("UPDATE bid_holds SET released = 1 WHERE worker_id = ? AND released = 0 AND until_sim <= ?",
+                            (worker_id, now))
+            busy = self.db.one("SELECT 1 AS x FROM task_assignments WHERE worker_id = ? AND released_sim IS NULL", (worker_id,))
+            held = self.db.one("SELECT 1 AS x FROM bid_holds WHERE worker_id = ? AND released = 0", (worker_id,))
+            if busy or held:
+                return None
+            hold_id = self._next("HOLD", "bid_holds", "hold_id", 6)
+            self.db.execute("INSERT INTO bid_holds VALUES (?,?,?,?,?,0)", (hold_id, worker_id, task_id, str(zone), until))
+        return hold_id
+
+    def release_hold(self, worker_id: str, task_id: Optional[str] = None) -> None:
+        if task_id:
+            self.db.execute("UPDATE bid_holds SET released = 1 WHERE worker_id = ? AND task_id = ? AND released = 0",
+                            (worker_id, task_id))
+        else:
+            self.db.execute("UPDATE bid_holds SET released = 1 WHERE worker_id = ? AND released = 0", (worker_id,))
+
+    def expire_holds(self, now: float) -> int:
+        return self.db.rowcount("UPDATE bid_holds SET released = 1 WHERE released = 0 AND until_sim <= ?", (now,))
+
+    def record_bid(self, bid_id: str, task_id: str, bidder_zone: str, worker_id: str, components: dict,
+                   cost_s: float, now: float) -> None:
+        self.db.execute("INSERT INTO task_bids VALUES (?,?,?,?,?,?,0,?)",
+                        (bid_id, task_id, str(bidder_zone), worker_id, json.dumps(components), cost_s, now))
+
+    # ================================================================ advertising (07 C)
+    def advertise(self, task_id: str, caller_zone: str, now: float) -> dict:
+        self._begin()
+        with self.db.tx():
+            t = self._task_or_raise(task_id)
+            self._owner(t, caller_zone)
+            self._require(t, S.AVAILABLE)
+            new = self._set_state(t, S.ADVERTISED, f"zone-agent-{caller_zone}", now, "ADVERTISED")
+        self._flush()
+        return new
+
+    def first_bid(self, task_id: str, caller_zone: str, now: float) -> dict:
+        self._begin()
+        with self.db.tx():
+            t = self._task_or_raise(task_id)
+            self._owner(t, caller_zone)
+            self._require(t, S.ADVERTISED)
+            new = self._set_state(t, S.BIDDING, f"zone-agent-{caller_zone}", now, "FIRST_BID")
+        self._flush()
+        return new
+
+    def no_bids(self, task_id: str, caller_zone: str, now: float) -> dict:
+        self._begin()
+        with self.db.tx():
+            t = self._task_or_raise(task_id)
+            self._owner(t, caller_zone)
+            self._require(t, S.ADVERTISED, S.BIDDING)
+            new = self._set_state(t, S.AVAILABLE, f"zone-agent-{caller_zone}", now, "NO_BIDS",
+                                  extra={"hops": min(t["hops"] + 1, self.cfg["max_hops"])})
+        self._flush()
+        return new
+
+    # ================================================================ reservation lifecycle
+    def reserve_task(self, task_id: str, worker_id: str, caller_zone: Optional[str], expected_version: int,
+                     now: float, bid_id: Optional[str] = None, actor: Optional[str] = None) -> str:
+        """AVAILABLE/BIDDING -> RESERVED for one worker. CAS on the task AND on the worker."""
+        self._begin()
+        actor = actor or (f"zone-agent-{caller_zone}" if caller_zone else self.actor)
+        with self.db.tx():
+            t = self._task_or_raise(task_id)
+            self._owner(t, caller_zone)
+            if t["version"] != expected_version:
+                raise Conflict(f"{task_id} is v{t['version']}, caller expected v{expected_version}")
+            if S(t["state"]) not in (S.AVAILABLE, S.BIDDING):
+                raise Rejected(f"NOT_RESERVABLE {task_id} is {t['state']}")
+            w = self.worker(worker_id)
+            if w is None or w["status"] in BLOCKED:
+                raise Rejected(f"WORKER_UNAVAILABLE {worker_id}")
+            other = self.db.one("SELECT task_id FROM bid_holds WHERE worker_id = ? AND released = 0 AND until_sim > ? "
+                                "AND task_id <> ?", (worker_id, now, task_id))
+            if other:
+                raise Rejected(f"WORKER_HELD {worker_id} holds a bid for {other['task_id']}")
+            if self.db.rowcount("UPDATE worker_status SET active_task_id = ?, version = version + 1 "
+                                "WHERE worker_id = ? AND active_task_id IS NULL", (task_id, worker_id)) != 1:
+                raise Rejected(f"WORKER_BUSY {worker_id}")
+            rsv = self._next("RSV", "task_assignments", "reservation_id", 6)
+            lease = now + self.cfg["lease_reserved_s"]
+            self.db.execute("INSERT INTO task_assignments (reservation_id, task_id, worker_id, owner_zone, bid_id, reserved_sim) "
+                            "VALUES (?,?,?,?,?,?)", (rsv, task_id, worker_id, t["owner_zone"], bid_id, now))
+            self.db.execute("UPDATE bid_holds SET released = 1 WHERE worker_id = ? AND released = 0", (worker_id,))
+            if bid_id:
+                self.db.execute("UPDATE task_bids SET won = 1 WHERE bid_id = ?", (bid_id,))
+            self._set_state(t, S.RESERVED, actor, now, "BID_WON" if bid_id else "LOCAL",
+                            extra={"assigned_worker": worker_id, "reservation_id": rsv, "lease_expires_sim": lease})
+            losing = [r["bid_id"] for r in self.db.all("SELECT bid_id FROM task_bids WHERE task_id = ? AND won = 0", (task_id,))]
+            self._pending.append((Event.TASK_RESERVED, TaskReserved(
+                task_id=task_id, reservation_id=rsv, worker_id=worker_id, worker_zone=ZoneId(w["zone_id"]),
+                owner_zone=ZoneId(t["owner_zone"]), lease_expires_sim=lease, losing_bids=losing), t["order_id"] or task_id))
+        self._flush()
+        return rsv
+
+    def accept(self, task_id: str, reservation_id: str, worker_id: str, caller_zone: Optional[str], now: float) -> dict:
+        """RESERVED -> ACCEPTED on the resource's CONFIRM. Starts the active lease; records a loan if cross-zone."""
+        self._begin()
+        with self.db.tx():
+            t = self._task_or_raise(task_id)
+            self._owner(t, caller_zone)
+            self._require(t, S.RESERVED)
+            if t["reservation_id"] != reservation_id or t["assigned_worker"] != worker_id:
+                raise Rejected(f"STALE_RESERVATION {reservation_id} for {task_id}")
+            if t["lease_expires_sim"] is not None and t["lease_expires_sim"] < now:
+                raise Rejected(f"LEASE_EXPIRED {task_id}")
+            new = self._set_state(t, S.ACCEPTED, f"zone-agent-{t['owner_zone']}", now, "CONFIRMED",
+                                  extra={"lease_expires_sim": now + self.cfg["lease_active_s"]})
+            self.db.execute("UPDATE task_assignments SET accepted_sim = ? WHERE reservation_id = ?", (now, reservation_id))
+            w = self.worker(worker_id)
+            if w["home_zone"] != t["owner_zone"]:
+                loan_id = self._next("LOAN", "worker_loans", "loan_id", 5)
+                self.db.execute("UPDATE worker_loans SET status = 'ENDED', ends_sim = ? WHERE worker_id = ? AND status = 'ACTIVE'",
+                                (now, worker_id))
+                self.db.execute("INSERT INTO worker_loans VALUES (?,?,?,?,?,0,?,NULL,'ACTIVE')",
+                                (loan_id, worker_id, w["home_zone"], t["owner_zone"], task_id, now))
+                self._pending.append((Event.WORKER_LOANED, WorkerLoan(
+                    loan_id=loan_id, worker_id=worker_id, from_zone=ZoneId(w["home_zone"]), to_zone=ZoneId(t["owner_zone"]),
+                    task_id=task_id, sim_time=now), task_id))
+        self._flush()
+        return new
+
+    def start(self, task_id: str, worker_id: str, caller_zone: Optional[str], now: float) -> dict:
+        self._begin()
+        with self.db.tx():
+            t = self._task_or_raise(task_id)
+            self._owner(t, caller_zone)
+            self._require(t, S.ACCEPTED)
+            if t["assigned_worker"] != worker_id:
+                raise Rejected(f"NOT_ASSIGNEE {worker_id}")
+            new = self._set_state(t, S.IN_PROGRESS, f"zone-agent-{t['owner_zone']}", now, "STARTED")
+            if t["order_id"]:
+                self.db.execute("UPDATE orders SET first_pick_sim = COALESCE(first_pick_sim, ?), "
+                                "status = CASE WHEN status = 'PLANNED' THEN 'PICKING' ELSE status END WHERE order_id = ?",
+                                (now, t["order_id"]))
+        self._flush()
+        return new
+
+    def renew_lease(self, task_id: str, worker_id: str, now: float) -> float:
+        """Called by the Resource Agent every lease_renew_s while ACCEPTED / IN_PROGRESS."""
+        self._check_up()
+        t = self._task_or_raise(task_id)
+        if t["assigned_worker"] != worker_id or S(t["state"]) not in (S.ACCEPTED, S.IN_PROGRESS):
+            raise Rejected(f"CANNOT_RENEW {task_id} by {worker_id} in {t['state']}")
+        lease = now + self.cfg["lease_active_s"]
+        self.db.execute("UPDATE tasks SET lease_expires_sim = ? WHERE task_id = ? AND assigned_worker = ?",
+                        (lease, task_id, worker_id))
+        return lease
+
+    def confirm_line(self, task_id: str, worker_id: str, qty: int, now: float, key: Optional[str] = None) -> int:
+        """Executor confirms qty units handled. Moves stock by task type. Idempotent with key.
+        Returns the remaining quantity."""
+        self._begin()
+        with self.db.tx():
+            prev = self._idempotent(key, "confirm_line", now)
+            if prev is not None:
+                return prev.get("remaining", 0)
+            t = self._task_or_raise(task_id)
+            if t["assigned_worker"] != worker_id:
+                raise Rejected(f"NOT_ASSIGNEE {worker_id} for {task_id}")
+            if S(t["state"]) != S.IN_PROGRESS:
+                raise Rejected(f"NOT_IN_PROGRESS {task_id} is {t['state']}")
+            if qty <= 0 or qty > t["remaining_qty"]:
+                raise Rejected(f"BAD_QTY {qty} (remaining {t['remaining_qty']})")
+            ttype, sku = TaskType(t["task_type"]), t["sku"]
+            if ttype == TaskType.PICKING:
+                self._move(sku, t["location_id"], f"TOTE-{worker_id}", qty, release_reserved_at_src=True)
+                self._txn(Tx.PICK, sku, qty, now, t["location_id"], f"TOTE-{worker_id}", t["order_id"], task_id, key,
+                          Event.INVENTORY_PICKED)
+                line = self.db.one("SELECT line FROM order_items WHERE order_id = ? AND sku = ?", (t["order_id"], sku))
+                if line:
+                    self.db.execute("UPDATE order_items SET picked_qty = picked_qty + ? WHERE order_id = ? AND line = ?",
+                                    (qty, t["order_id"], line["line"]))
+            elif ttype in (TaskType.RETURN_TO_STOCK, TaskType.TOTE_RECOVERY):
+                self._move(sku, t["source_location"], t["location_id"], qty, release_reserved_at_src=False)
+                self._txn(Tx.RETURN if ttype == TaskType.RETURN_TO_STOCK else Tx.MOVE, sku, qty, now,
+                          t["source_location"], t["location_id"], t["order_id"], task_id, key)
+            remaining = t["remaining_qty"] - qty
+            picked = t["picked_qty"] + (qty if ttype == TaskType.PICKING else 0)
+            n = self.db.rowcount("UPDATE tasks SET remaining_qty = ?, picked_qty = ?, version = version + 1, updated_sim = ? "
+                                 "WHERE task_id = ? AND version = ?", (remaining, picked, now, task_id, t["version"]))
+            if n != 1:
+                raise Conflict(task_id)
+            self._store_result(key, {"remaining": remaining})
+        self._flush()
+        return remaining
+
+    def report_short(self, task_id: str, worker_id: str, missing: int, now: float, key: Optional[str] = None) -> Optional[str]:
+        """The rack held `missing` fewer units than recorded. Adjust stock, re-bind the shortfall to
+        another location, create a new pick task and a cycle count. Returns the new task id (or None)."""
+        self._begin()
+        with self.db.tx():
+            prev = self._idempotent(key, "report_short", now)
+            if prev is not None:
+                return prev.get("new_task")
+            t = self._task_or_raise(task_id)
+            self._require(t, S.IN_PROGRESS)
+            if t["assigned_worker"] != worker_id or missing <= 0 or missing > t["remaining_qty"]:
+                raise Rejected(f"BAD_SHORT_REPORT {task_id}")
+            sku, loc = t["sku"], t["location_id"]
+            n = self.db.rowcount("UPDATE inventory SET on_hand = on_hand - ?, reserved = reserved - ?, version = version + 1 "
+                                 "WHERE sku = ? AND location_id = ? AND reserved >= ?", (missing, missing, sku, loc, missing))
+            if n != 1:
+                raise Rejected("SHORT_ADJUST_FAILED")
+            self._txn(Tx.ADJUST, sku, -missing, now, loc, None, t["order_id"], task_id, None)
+            self.db.execute("UPDATE tasks SET quantity = quantity - ?, remaining_qty = remaining_qty - ?, version = version + 1 "
+                            "WHERE task_id = ?", (missing, missing, task_id))
+            new_task_id, rebound = None, None
+            cand = self.db.one(
+                "SELECT i.location_id, i.version, l.zone_id, l.graph_node FROM inventory i JOIN locations l "
+                "ON l.location_id = i.location_id WHERE i.sku = ? AND l.type IN ('RACK','SHELF') AND i.location_id <> ? "
+                "AND i.on_hand - i.reserved >= ? ORDER BY i.on_hand - i.reserved DESC, i.location_id LIMIT 1", (sku, loc, missing))
+            if cand:
+                self.db.execute("UPDATE inventory SET reserved = reserved + ?, version = version + 1 WHERE sku = ? AND location_id = ?",
+                                (missing, sku, cand["location_id"]))
+                nt = self._create_task(order_id=t["order_id"], task_type=TaskType.PICKING, owner_zone=cand["zone_id"],
+                                       location_id=cand["location_id"], graph_node=cand["graph_node"], sku=sku, qty=missing,
+                                       priority=t["priority"], deadline=t["deadline_sim"], now=now)
+                self._txn(Tx.BIND, sku, missing, now, cand["location_id"], None, t["order_id"], nt["task_id"], None,
+                          Event.INVENTORY_BOUND)
+                new_task_id, rebound = nt["task_id"], cand["location_id"]
+            elif t["order_id"]:
+                self.db.execute("UPDATE orders SET status = 'FAILED', reason = ? WHERE order_id = ?",
+                                (f"SHORT_STOCK {sku}", t["order_id"]))
+            loc_row = self.db.one("SELECT zone_id, graph_node FROM locations WHERE location_id = ?", (loc,))
+            self._create_task(order_id=None, task_type=TaskType.CYCLE_COUNT, owner_zone=loc_row["zone_id"], location_id=loc,
+                              graph_node=loc_row["graph_node"], sku=sku, qty=1, priority="LOW", deadline=None, now=now)
+            self._pending.append((Event.SHORT_PICK, ShortPick(task_id=task_id, zone=ZoneId(loc_row["zone_id"]), sku=sku, location_id=loc,
+                                                              expected=t["remaining_qty"], found=t["remaining_qty"] - missing,
+                                                              rebound_location=rebound, new_task_id=new_task_id),
+                                  t["order_id"] or task_id))
+            self._store_result(key, {"new_task": new_task_id})
+        self._flush()
+        return new_task_id
+
+    def complete(self, task_id: str, caller_zone: Optional[str], now: float) -> dict:
+        """IN_PROGRESS -> COMPLETED. Requires remaining_qty == 0. Picked stock: tote -> staging."""
+        self._begin()
+        with self.db.tx():
+            t = self._task_or_raise(task_id)
+            self._owner(t, caller_zone)
+            self._require(t, S.IN_PROGRESS)
+            if t["remaining_qty"] != 0 and TaskType(t["task_type"]) != TaskType.CYCLE_COUNT:
+                raise Rejected(f"NOT_DONE {task_id} remaining {t['remaining_qty']}")
+            if TaskType(t["task_type"]) == TaskType.PICKING and t["picked_qty"] > 0:
+                tote = f"TOTE-{t['assigned_worker']}"
+                self._move(t["sku"], tote, STAGING, t["picked_qty"], release_reserved_at_src=False)
+                self._txn(Tx.MOVE, t["sku"], t["picked_qty"], now, tote, STAGING, t["order_id"], task_id)
+            new = self._set_state(t, S.COMPLETED, f"zone-agent-{t['owner_zone']}", now, "DONE",
+                                  extra={"lease_expires_sim": None, "picked_qty": 0, "remaining_qty": 0})
+            self._free_worker(t, now, "COMPLETED")
+        self._flush()
+        return new
+
+    def _free_worker(self, t: dict, now: float, reason: str) -> None:
+        if not t["assigned_worker"]:
+            return
+        self.db.execute("UPDATE task_assignments SET released_sim = ?, release_reason = ? WHERE task_id = ? AND released_sim IS NULL",
+                        (now, reason, t["task_id"]))
+        self.db.execute("UPDATE worker_status SET active_task_id = NULL, version = version + 1 WHERE worker_id = ? AND active_task_id = ?",
+                        (t["assigned_worker"], t["task_id"]))
+        loan = self.db.one("SELECT * FROM worker_loans WHERE worker_id = ? AND status = 'ACTIVE' AND task_id = ?",
+                           (t["assigned_worker"], t["task_id"]))
+        if loan:
+            self.db.execute("UPDATE worker_loans SET status = 'ENDED', ends_sim = ? WHERE loan_id = ?", (now, loan["loan_id"]))
+            self._pending.append((Event.WORKER_RETURNED, WorkerLoan(
+                loan_id=loan["loan_id"], worker_id=loan["worker_id"], from_zone=ZoneId(loan["from_zone"]),
+                to_zone=ZoneId(loan["to_zone"]), task_id=t["task_id"], sim_time=now), t["task_id"]))
+
+    def release(self, task_id: str, caller_zone: Optional[str], now: float, reason: str, reassign: bool) -> dict:
+        """RESERVED / ACCEPTED / IN_PROGRESS -> AVAILABLE (or FAILED past the reassign limit).
+        Units already in the worker's tote get a TOTE_RECOVERY task; the task keeps only the remainder."""
+        self._begin()
+        with self.db.tx():
+            new = self._release(self._task_or_raise(task_id), caller_zone, now, reason, reassign)
+        self._flush()
+        return new
+
+    def _release(self, t: dict, caller_zone: Optional[str], now: float, reason: str, reassign: bool) -> dict:
+        self._owner(t, caller_zone)
+        if S(t["state"]) not in LEASED_STATES | {S.ON_HOLD}:
+            raise Rejected(f"NOT_RELEASABLE {t['task_id']} is {t['state']}")
+        worker = t["assigned_worker"]
+        self._free_worker(t, now, reason)
+        if t["picked_qty"] > 0 and worker:
+            ws = self.db.one("SELECT location_node FROM worker_status WHERE worker_id = ?", (worker,))
+            self._create_task(order_id=t["order_id"], task_type=TaskType.TOTE_RECOVERY, owner_zone=t["owner_zone"],
+                              location_id=STAGING, source_location=f"TOTE-{worker}", graph_node=ws["location_node"],
+                              sku=t["sku"], qty=t["picked_qty"], priority=t["priority"], deadline=t["deadline_sim"], now=now)
+        t = self.task(t["task_id"])
+        common = {"assigned_worker": None, "reservation_id": None, "lease_expires_sim": None,
+                  "quantity": t["remaining_qty"] if t["picked_qty"] else t["quantity"], "picked_qty": 0}
+        if reassign and t["reassign_count"] + 1 > self.cfg["reassign_limit"]:
+            return self._fail(t, now, "REASSIGN_LIMIT_REACHED", common)
+        return self._set_state(t, S.AVAILABLE, f"zone-agent-{t['owner_zone']}", now, reason, extra=common, reassign=reassign)
+
+    def _fail(self, t: dict, now: float, reason: str, extra: Optional[dict] = None) -> dict:
+        if t["remaining_qty"] and t["task_type"] == TaskType.PICKING.value:
+            self.db.execute("UPDATE inventory SET reserved = reserved - ?, version = version + 1 WHERE sku = ? AND location_id = ?",
+                            (t["remaining_qty"], t["sku"], t["location_id"]))
+            self._txn(Tx.RELEASE, t["sku"], t["remaining_qty"], now, t["location_id"], None, t["order_id"], t["task_id"],
+                      None, Event.INVENTORY_RELEASED)
+        new = self._set_state(t, S.FAILED, self.actor, now, reason, extra=extra)
+        if t["order_id"]:
+            self.db.execute("UPDATE orders SET status = 'FAILED', reason = ? WHERE order_id = ? AND status NOT IN "
+                            "('CANCELLED','DISPATCHED')", (f"{t['task_id']} {reason}", t["order_id"]))
+        return new
+
+    def decline(self, task_id: str, reservation_id: str, worker_id: str, caller_zone: Optional[str], now: float) -> dict:
+        """Resource declined an AWARD: back to AVAILABLE without counting a reassignment."""
+        t = self._task_or_raise(task_id)
+        if t["reservation_id"] != reservation_id or t["assigned_worker"] != worker_id:
+            raise Rejected(f"STALE_RESERVATION {reservation_id}")
+        return self.release(task_id, caller_zone, now, "DECLINED", reassign=False)
+
+    def expire_leases(self, now: float) -> list[dict]:
+        """Lease-expiry job (component 10). Run every tick."""
+        if not self.available:
+            return []
+        out = []
+        for t in self.db.all("SELECT * FROM tasks WHERE state IN ('RESERVED','ACCEPTED','IN_PROGRESS') "
+                             "AND lease_expires_sim IS NOT NULL AND lease_expires_sim < ?", (now,)):
+            self._begin()
+            try:
+                with self.db.tx():
+                    self._pending.append((Event.LEASE_EXPIRED, LeaseEvent(
+                        task_id=t["task_id"], owner_zone=ZoneId(t["owner_zone"]), worker_id=t["assigned_worker"] or "", reservation_id=t["reservation_id"],
+                        lease_expires_sim=t["lease_expires_sim"], remaining_qty=t["remaining_qty"]), t["order_id"] or t["task_id"]))
+                    out.append(self._release(t, None, now, "LEASE_EXPIRED", reassign=True))
+            except Conflict:
+                self._pending = []
+                continue
+            self._flush()
+        return out
+
+    def grant_outage_grace(self, now: float) -> int:
+        """After a ledger outage, nobody could renew: give every leased task a fresh lease so the
+        outage is not mistaken for silent workers. Returns the number of tasks extended."""
+        return self.db.rowcount("UPDATE tasks SET lease_expires_sim = ? WHERE state IN ('RESERVED','ACCEPTED','IN_PROGRESS')",
+                                (now + self.cfg["lease_active_s"],))
+
+    # ================================================================ safety
+    def hold_for_safety(self, task_id: str, now: float) -> dict:
+        self._begin()
+        with self.db.tx():
+            t = self._task_or_raise(task_id)
+            self._require(t, S.ACCEPTED, S.IN_PROGRESS)
+            remaining = max(0.0, (t["lease_expires_sim"] or now) - now)
+            new = self._set_state(t, S.ON_HOLD, "safety-layer", now, "SAFETY_STOP",
+                                  extra={"lease_paused_s": remaining, "hold_return_state": t["state"], "lease_expires_sim": None})
+        self._flush()
+        return new
+
+    def resume_after_safety(self, task_id: str, now: float) -> dict:
+        self._begin()
+        with self.db.tx():
+            t = self._task_or_raise(task_id)
+            self._require(t, S.ON_HOLD)
+            back = S(t["hold_return_state"])
+            new = self._set_state(t, back, "safety-layer", now, "SAFETY_CLEAR",
+                                  extra={"lease_expires_sim": now + max(t["lease_paused_s"] or 0.0, self.cfg["lease_renew_s"]),
+                                         "lease_paused_s": None, "hold_return_state": None})
+        self._flush()
+        return new
+
+    # ================================================================ cancellation (03, M9)
+    def cancel_order(self, order_id: str, now: float, reason: str = "CUSTOMER_REQUEST") -> list[str]:
+        """Cancel every open task; release bound stock; picked units go back with RETURN_TO_STOCK tasks."""
+        self._begin()
+        returns: list[str] = []
+        with self.db.tx():
+            order = self.db.one("SELECT * FROM orders WHERE order_id = ?", (order_id,))
+            if order is None or order["status"] in ("CANCELLED", "DISPATCHED", "REJECTED"):
+                raise Rejected(f"NOT_CANCELLABLE {order_id}")
+            for t in self.db.all("SELECT * FROM tasks WHERE order_id = ? ORDER BY task_id", (order_id,)):
+                state, ttype = S(t["state"]), TaskType(t["task_type"])
+                if is_final(state):
+                    if state == S.COMPLETED and ttype in (TaskType.PICKING, TaskType.TOTE_RECOVERY) and t["quantity"] > 0:
+                        returns.append(self._return_task(t, STAGING, t["quantity"], now))
+                    continue
+                if ttype == TaskType.PICKING and t["remaining_qty"]:
+                    self.db.execute("UPDATE inventory SET reserved = reserved - ?, version = version + 1 WHERE sku = ? AND location_id = ?",
+                                    (t["remaining_qty"], t["sku"], t["location_id"]))
+                    self._txn(Tx.RELEASE, t["sku"], t["remaining_qty"], now, t["location_id"], None, order_id, t["task_id"],
+                              None, Event.INVENTORY_RELEASED)
+                if t["picked_qty"] and t["assigned_worker"]:
+                    returns.append(self._return_task(t, f"TOTE-{t['assigned_worker']}", t["picked_qty"], now))
+                if ttype == TaskType.TOTE_RECOVERY and t["remaining_qty"]:
+                    returns.append(self._return_task(t, t["source_location"], t["remaining_qty"], now))
+                self._free_worker(t, now, "CANCELLED")
+                self._set_state(self.task(t["task_id"]), S.CANCELLED, self.actor, now, "ORDER_CANCELLED",
+                                extra={"assigned_worker": None, "lease_expires_sim": None, "picked_qty": 0})
+            self.db.execute("UPDATE sku_reservations SET qty_soft = 0, status = 'RELEASED' WHERE order_id = ? AND status = 'SOFT'",
+                            (order_id,))
+            self.db.execute("UPDATE orders SET status = 'CANCELLED', reason = ? WHERE order_id = ?", (reason, order_id))
+            self.db.execute("INSERT INTO order_status_history VALUES (?,?,?,?)", (order_id, "CANCELLED", now, reason))
+        self._flush()
+        return returns
+
+    def _return_task(self, t: dict, source: str, qty: int, now: float) -> str:
+        home = t["location_id"] if t["task_type"] == TaskType.PICKING.value else self._home_location(t["sku"])
+        loc = self.db.one("SELECT zone_id, graph_node FROM locations WHERE location_id = ?", (home,))
+        rt = self._create_task(order_id=t["order_id"], task_type=TaskType.RETURN_TO_STOCK, owner_zone=loc["zone_id"],
+                               location_id=home, source_location=source, graph_node=loc["graph_node"], sku=t["sku"],
+                               qty=qty, priority="LOW", deadline=None, now=now)
+        self._pending.append((Event.RETURN_TO_STOCK_CREATED, ReturnToStockCreated(
+            order_id=t["order_id"], task_id=rt["task_id"], sku=t["sku"], quantity=qty, from_location=source,
+            to_location=home), t["order_id"]))
+        return rt["task_id"]
+
+    def _home_location(self, sku: str) -> str:
+        r = self.db.one("SELECT i.location_id FROM inventory i JOIN locations l ON l.location_id = i.location_id "
+                        "WHERE i.sku = ? AND l.type = 'RACK' ORDER BY i.location_id LIMIT 1", (sku,))
+        return r["location_id"]
+
+    # ================================================================ fulfilment / dispatch (11, 23 stub)
+    def order_ready(self, order_id: str) -> bool:
+        lines = self.db.all("SELECT quantity, picked_qty FROM order_items WHERE order_id = ?", (order_id,))
+        open_tasks = self.db.scalar("SELECT COUNT(*) FROM tasks WHERE order_id = ? AND task_type IN ('PICKING','TOTE_RECOVERY') "
+                                    "AND state NOT IN ('COMPLETED','CANCELLED','FAILED')", (order_id,))
+        return bool(lines) and open_tasks == 0 and all(l["picked_qty"] >= l["quantity"] for l in lines)
+
+    def mark_ready(self, order_id: str, now: float) -> bool:
+        n = self.db.rowcount("UPDATE orders SET status = 'READY_FOR_DISPATCH', ready_sim = ? WHERE order_id = ? AND status IN "
+                             "('PLANNED','PICKING','PARTIALLY_PICKED','CONSOLIDATING','PACKING')", (now, order_id))
+        if n:
+            self.db.execute("INSERT INTO order_status_history VALUES (?,?,?,?)", (order_id, "READY_FOR_DISPATCH", now, None))
+        return bool(n)
+
+    def dispatch_order(self, order_id: str, now: float) -> None:
+        self._begin()
+        with self.db.tx():
+            o = self.db.one("SELECT status FROM orders WHERE order_id = ?", (order_id,))
+            if not o or o["status"] != "READY_FOR_DISPATCH":
+                raise Rejected(f"NOT_READY {order_id}")
+            for l in self.db.all("SELECT sku, quantity FROM order_items WHERE order_id = ?", (order_id,)):
+                if self.db.rowcount("UPDATE inventory SET on_hand = on_hand - ?, version = version + 1 WHERE sku = ? "
+                                    "AND location_id = ? AND on_hand - reserved >= ?", (l["quantity"], l["sku"], STAGING, l["quantity"])) != 1:
+                    raise Rejected(f"STAGING_SHORT {l['sku']}")
+                self._txn(Tx.DISPATCH, l["sku"], l["quantity"], now, STAGING, None, order_id)
+            self.db.execute("UPDATE orders SET status = 'DISPATCHED', dispatched_sim = ? WHERE order_id = ?", (now, order_id))
+        self._flush()
+
+    # ================================================================ custody (12) and facts (rule 12)
+    def take_custody(self, from_zone: str, to_zone: str, now: float) -> list[str]:
+        """Move a failed zone's WAITING tasks (never its in-progress ones) to a neighbour."""
+        self._begin()
+        moved = []
+        with self.db.tx():
+            for t in self.db.all("SELECT * FROM tasks WHERE owner_zone = ? AND state IN ('AVAILABLE','ADVERTISED','BIDDING')",
+                                 (from_zone,)):
+                n = self.db.rowcount("UPDATE tasks SET owner_zone = ?, state = 'AVAILABLE', version = version + 1, updated_sim = ? "
+                                     "WHERE task_id = ? AND version = ?", (to_zone, now, t["task_id"], t["version"]))
+                if n == 1:
+                    self._history(t["task_id"], t["state"], "AVAILABLE", f"zone-agent-{to_zone}", f"CUSTODY_FROM_{from_zone}", now)
+                    moved.append(t["task_id"])
+        self._flush()
+        return moved
+
+    def return_custody(self, original_zone: str, custodian: str, task_ids: Iterable[str], now: float) -> list[str]:
+        back = []
+        with self.db.tx():
+            for tid in task_ids:
+                n = self.db.rowcount("UPDATE tasks SET owner_zone = ?, version = version + 1, updated_sim = ? WHERE task_id = ? "
+                                     "AND owner_zone = ? AND state = 'AVAILABLE'", (original_zone, now, tid, custodian))
+                if n:
+                    self._history(tid, "AVAILABLE", "AVAILABLE", f"zone-agent-{original_zone}", "CUSTODY_RETURNED", now)
+                    back.append(tid)
+        return back
+
+    def report_fact(self, fact) -> dict:
+        """Replay a fact queued during an outage. Database wins: a fact that no longer fits is
+        recorded as rejected, never forced."""
+        from biohive_contracts.enums import FactType
+        try:
+            if fact.fact_type == FactType.LINE_PICKED:
+                rem = self.confirm_line(fact.task_id, fact.worker_id, fact.quantity, fact.sim_time, key=fact.idempotency_key)
+                return {"applied": True, "remaining": rem}
+            return {"applied": False, "reason": "UNSUPPORTED"}
+        except (Rejected, Conflict) as exc:
+            return {"applied": False, "reason": str(exc)}
