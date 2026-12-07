@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "Capability": {
+      "enum": [
+        "PICKING",
+        "PACKING",
+        "FORKLIFT",
+        "HEAVY_LIFT",
+        "COLD_STORAGE",
+        "ROBOT_PICKING"
+      ],
+      "title": "Capability",
+      "type": "string"
+    },
+    "ResourceType": {
+      "enum": [
+        "HUMAN",
+        "AMR"
+      ],
+      "title": "ResourceType",
+      "type": "string"
+    },
+    "WorkerStatus": {
+      "enum": [
+        "AVAILABLE",
+        "ASSIGNED",
+        "IN_PROGRESS",
+        "PAUSED",
+        "BREAK",
+        "CHARGING",
+        "OFFLINE",
+        "UNAVAILABLE"
+      ],
+      "title": "WorkerStatus",
+      "type": "string"
+    },
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "WORKER_STATUS / WORKER_OFFLINE (retained per worker)",
+  "properties": {
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "resource_type": {
+      "$ref": "#/$defs/ResourceType",
+      "default": "HUMAN"
+    },
+    "home_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "location": {
+      "title": "Location",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/WorkerStatus"
+    },
+    "load": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Load",
+      "type": "number"
+    },
+    "queue_s": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Queue S",
+      "type": "number"
+    },
+    "capabilities": {
+      "items": {
+        "$ref": "#/$defs/Capability"
+      },
+      "title": "Capabilities",
+      "type": "array"
+    },
+    "active_task_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Active Task Id"
+    },
+    "queued_task_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Queued Task Id"
+    },
+    "battery": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Battery"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    }
+  },
+  "required": [
+    "worker_id",
+    "home_zone",
+    "zone",
+    "location",
+    "status",
+    "load",
+    "capabilities",
+    "sim_time"
+  ],
+  "title": "WorkerStatusMsg",
+  "type": "object"
+}

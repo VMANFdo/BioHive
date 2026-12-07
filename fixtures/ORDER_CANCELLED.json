@@ -1,0 +1,21 @@
+{
+  "topic": "biohive/global/orders",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-ORDER_CANCELLED",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "ORDER_CANCELLED",
+    "sender": "core-services",
+    "sim_time": 28.0,
+    "expires_at_sim": 58.0,
+    "timestamp": "2026-12-06T05:23:19.697504Z",
+    "schema_version": 2,
+    "payload": {
+      "order_id": "ORD-1024",
+      "priority": "NORMAL",
+      "items": [],
+      "due_sim": null,
+      "reason": "CUSTOMER_REQUEST"
+    }
+  }
+}

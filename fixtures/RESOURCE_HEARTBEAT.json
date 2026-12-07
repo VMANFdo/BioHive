@@ -1,0 +1,21 @@
+{
+  "topic": "biohive/resources/R1/progress",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-RESOURCE_HEARTBEAT",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "RESOURCE_HEARTBEAT",
+    "sender": "resource-R1",
+    "sim_time": 0.0,
+    "expires_at_sim": 15.0,
+    "timestamp": "2026-12-06T05:23:11.656623Z",
+    "schema_version": 2,
+    "payload": {
+      "worker_id": "R1",
+      "status": "AVAILABLE",
+      "active_task_id": null,
+      "battery": 0.9,
+      "sim_time": 0.0
+    }
+  }
+}

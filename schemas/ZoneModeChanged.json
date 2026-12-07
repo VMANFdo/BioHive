@@ -1,0 +1,56 @@
+{
+  "$defs": {
+    "AgentMode": {
+      "description": "Operating mode of an agent (spec 25 and 7/12).",
+      "enum": [
+        "NORMAL",
+        "AUTONOMOUS",
+        "DEGRADED",
+        "CUSTODY",
+        "OFFLINE"
+      ],
+      "title": "AgentMode",
+      "type": "string"
+    },
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "ZONE_MODE_CHANGED",
+  "properties": {
+    "zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "mode": {
+      "$ref": "#/$defs/AgentMode"
+    },
+    "previous": {
+      "$ref": "#/$defs/AgentMode"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    }
+  },
+  "required": [
+    "zone",
+    "mode",
+    "previous",
+    "reason",
+    "sim_time"
+  ],
+  "title": "ZoneModeChanged",
+  "type": "object"
+}

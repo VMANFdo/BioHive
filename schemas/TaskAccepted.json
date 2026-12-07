@@ -1,0 +1,46 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "TASK_ACCEPTED: RESERVED -> ACCEPTED written by the owner.",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "owner_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "reservation_id": {
+      "title": "Reservation Id",
+      "type": "string"
+    },
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "accepted_sim": {
+      "title": "Accepted Sim",
+      "type": "number"
+    }
+  },
+  "required": [
+    "task_id",
+    "owner_zone",
+    "reservation_id",
+    "worker_id",
+    "accepted_sim"
+  ],
+  "title": "TaskAccepted",
+  "type": "object"
+}

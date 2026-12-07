@@ -1,0 +1,65 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "LEASE_RENEWED / LEASE_EXPIRED",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "owner_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "reservation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reservation Id"
+    },
+    "lease_expires_sim": {
+      "title": "Lease Expires Sim",
+      "type": "number"
+    },
+    "remaining_qty": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Remaining Qty"
+    }
+  },
+  "required": [
+    "task_id",
+    "owner_zone",
+    "worker_id",
+    "lease_expires_sim"
+  ],
+  "title": "LeaseEvent",
+  "type": "object"
+}

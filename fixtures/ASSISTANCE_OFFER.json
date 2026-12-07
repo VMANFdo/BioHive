@@ -1,0 +1,23 @@
+{
+  "topic": "biohive/zones/C/assistance",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-ASSISTANCE_OFFER",
+    "correlation_id": "OFFER-A-0001",
+    "causation_id": null,
+    "event": "ASSISTANCE_OFFER",
+    "sender": "zone-agent-A",
+    "sim_time": 70.0,
+    "expires_at_sim": 100.0,
+    "timestamp": "2026-12-06T05:23:13.352805Z",
+    "schema_version": 2,
+    "payload": {
+      "request_id": "OFFER-A-0001",
+      "from_zone": "A",
+      "to_zone": "C",
+      "worker_ids": [
+        "R1"
+      ],
+      "preemptive": true
+    }
+  }
+}

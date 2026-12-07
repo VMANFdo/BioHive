@@ -1,0 +1,20 @@
+{
+  "topic": "biohive/zones/A/bids",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-DECLINE",
+    "correlation_id": "TASK-501",
+    "causation_id": null,
+    "event": "DECLINE",
+    "sender": "resource-R1",
+    "sim_time": 120.0,
+    "expires_at_sim": 130.0,
+    "timestamp": "2026-12-06T05:23:22.020433Z",
+    "schema_version": 2,
+    "payload": {
+      "task_id": "TASK-501",
+      "reservation_id": "RSV-000009",
+      "worker_id": "R1",
+      "reason": "BATTERY_INSUFFICIENT"
+    }
+  }
+}

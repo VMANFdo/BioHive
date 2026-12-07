@@ -1,0 +1,22 @@
+{
+  "topic": "biohive/global/orders",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-RETURN_TO_STOCK_CREATED",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "RETURN_TO_STOCK_CREATED",
+    "sender": "core-services",
+    "sim_time": 28.0,
+    "expires_at_sim": 58.0,
+    "timestamp": "2026-12-06T05:23:19.697080Z",
+    "schema_version": 2,
+    "payload": {
+      "order_id": "ORD-1024",
+      "task_id": "TASK-504",
+      "sku": "SKU-101",
+      "quantity": 2,
+      "from_location": "STAGING-01",
+      "to_location": "A-01-R01"
+    }
+  }
+}

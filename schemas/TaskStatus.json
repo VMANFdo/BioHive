@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "TaskState": {
+      "enum": [
+        "CREATED",
+        "AVAILABLE",
+        "ADVERTISED",
+        "BIDDING",
+        "RESERVED",
+        "ACCEPTED",
+        "IN_PROGRESS",
+        "ON_HOLD",
+        "COMPLETED",
+        "CANCELLED",
+        "FAILED"
+      ],
+      "title": "TaskState",
+      "type": "string"
+    },
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "TASK_STATUS: any state change of a task, published by the ledger.",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/TaskState"
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TaskState"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "owner_zone": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ZoneId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "worker_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Worker Id"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason"
+    }
+  },
+  "required": [
+    "task_id",
+    "state"
+  ],
+  "title": "TaskStatus",
+  "type": "object"
+}

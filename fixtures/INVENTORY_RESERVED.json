@@ -1,0 +1,24 @@
+{
+  "topic": "biohive/global/orders",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-INVENTORY_RESERVED",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "INVENTORY_RESERVED",
+    "sender": "core-services",
+    "sim_time": 0.0,
+    "expires_at_sim": 30.0,
+    "timestamp": "2026-12-06T05:23:11.680328Z",
+    "schema_version": 2,
+    "payload": {
+      "txn_id": "TXN-000001",
+      "txn_type": "SOFT_RESERVE",
+      "sku": "SKU-101",
+      "location_id": null,
+      "to_location": null,
+      "quantity": 2,
+      "order_id": "ORD-1024",
+      "task_id": null
+    }
+  }
+}

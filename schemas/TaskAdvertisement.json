@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "Capability": {
+      "enum": [
+        "PICKING",
+        "PACKING",
+        "FORKLIFT",
+        "HEAVY_LIFT",
+        "COLD_STORAGE",
+        "ROBOT_PICKING"
+      ],
+      "title": "Capability",
+      "type": "string"
+    },
+    "Priority": {
+      "enum": [
+        "LOW",
+        "NORMAL",
+        "HIGH",
+        "URGENT"
+      ],
+      "title": "Priority",
+      "type": "string"
+    },
+    "TaskType": {
+      "enum": [
+        "PICKING",
+        "PACKING",
+        "REPLENISHMENT",
+        "CONSOLIDATION",
+        "RETURN_TO_STOCK",
+        "TOTE_RECOVERY",
+        "CYCLE_COUNT"
+      ],
+      "title": "TaskType",
+      "type": "string"
+    },
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "TASK_ADVERTISEMENT: a zone asks neighbours for help (contract net step 1).",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "batch_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Batch Id"
+    },
+    "origin_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "task_type": {
+      "$ref": "#/$defs/TaskType",
+      "default": "PICKING"
+    },
+    "location": {
+      "title": "Location",
+      "type": "string"
+    },
+    "priority": {
+      "$ref": "#/$defs/Priority"
+    },
+    "estimated_duration_s": {
+      "title": "Estimated Duration S",
+      "type": "number"
+    },
+    "required_capabilities": {
+      "items": {
+        "$ref": "#/$defs/Capability"
+      },
+      "title": "Required Capabilities",
+      "type": "array"
+    },
+    "deadline_sim": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Deadline Sim"
+    },
+    "bid_window_s": {
+      "default": 2.0,
+      "title": "Bid Window S",
+      "type": "number"
+    },
+    "hops": {
+      "default": 0,
+      "maximum": 2,
+      "minimum": 0,
+      "title": "Hops",
+      "type": "integer"
+    },
+    "radius": {
+      "default": 1,
+      "maximum": 3,
+      "minimum": 1,
+      "title": "Radius",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "task_id",
+    "origin_zone",
+    "location",
+    "priority",
+    "estimated_duration_s",
+    "required_capabilities"
+  ],
+  "title": "TaskAdvertisement",
+  "type": "object"
+}

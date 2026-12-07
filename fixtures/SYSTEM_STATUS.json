@@ -1,0 +1,23 @@
+{
+  "topic": "biohive/global/system_status",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-SYSTEM_STATUS",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "SYSTEM_STATUS",
+    "sender": "global-coordinator",
+    "sim_time": 0.0,
+    "expires_at_sim": 30.0,
+    "timestamp": "2026-12-06T05:23:11.652647Z",
+    "schema_version": 2,
+    "payload": {
+      "coordinator": "NORMAL",
+      "bus_ok": true,
+      "database_ok": true,
+      "agents_online": 0,
+      "agents_total": 0,
+      "controller": "BIOHIVE",
+      "sim_time": 0.0
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "topic": "biohive/resources/R1/commands",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-AWARD",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "AWARD",
+    "sender": "zone-agent-A",
+    "sim_time": 1.0,
+    "expires_at_sim": 11.0,
+    "timestamp": "2026-12-06T05:23:11.695810Z",
+    "schema_version": 2,
+    "payload": {
+      "task_id": "TASK-501",
+      "reservation_id": "RSV-000001",
+      "worker_id": "R1",
+      "owner_zone": "A",
+      "worker_zone": "A",
+      "bid_id": null,
+      "lease_expires_sim": 11.0,
+      "task": {
+        "task_id": "TASK-501",
+        "order_id": "ORD-1024",
+        "task_type": "PICKING",
+        "owner_zone": "A",
+        "location_id": "A-01-R01",
+        "graph_node": "A-01",
+        "sku": "SKU-101",
+        "quantity": 2,
+        "priority": "HIGH",
+        "required_capabilities": [
+          "PICKING"
+        ],
+        "estimated_duration_s": 20.0,
+        "deadline_sim": 300.0
+      },
+      "queued": false,
+      "batch_id": null,
+      "batch_task_ids": null
+    }
+  }
+}

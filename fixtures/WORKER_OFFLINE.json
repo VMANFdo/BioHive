@@ -1,0 +1,32 @@
+{
+  "topic": "biohive/resources/R1/status",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-WORKER_OFFLINE",
+    "correlation_id": "R1",
+    "causation_id": null,
+    "event": "WORKER_OFFLINE",
+    "sender": "core-services",
+    "sim_time": 18.0,
+    "expires_at_sim": 48.0,
+    "timestamp": "2026-12-06T05:23:16.656303Z",
+    "schema_version": 2,
+    "payload": {
+      "worker_id": "R1",
+      "resource_type": "AMR",
+      "home_zone": "A",
+      "zone": "A",
+      "location": "A-HUB",
+      "status": "OFFLINE",
+      "load": 0.0,
+      "queue_s": 0.0,
+      "capabilities": [
+        "ROBOT_PICKING",
+        "PICKING"
+      ],
+      "active_task_id": "TASK-501",
+      "queued_task_id": null,
+      "battery": 0.9,
+      "sim_time": 18.0
+    }
+  }
+}

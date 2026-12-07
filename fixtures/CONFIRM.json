@@ -1,0 +1,19 @@
+{
+  "topic": "biohive/zones/A/bids",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-CONFIRM",
+    "correlation_id": "TASK-501",
+    "causation_id": null,
+    "event": "CONFIRM",
+    "sender": "resource-R1",
+    "sim_time": 1.0,
+    "expires_at_sim": 11.0,
+    "timestamp": "2026-12-06T05:23:11.713387Z",
+    "schema_version": 2,
+    "payload": {
+      "task_id": "TASK-501",
+      "reservation_id": "RSV-000001",
+      "worker_id": "R1"
+    }
+  }
+}

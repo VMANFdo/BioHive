@@ -1,0 +1,36 @@
+{
+  "profile": "tuned-v1",
+  "overrides": {
+    "bandit_enabled": false,
+    "lambda_late": 2.7342,
+    "lambda_load": 2.2442,
+    "lambda_cap": 2.266,
+    "lambda_batt": 4.7192,
+    "advertise_min_gain_s": 34.0846,
+    "lookahead_s": 50.7704,
+    "advertise_margin_s": 54.6654
+  },
+  "keys": [
+    "lambda_late",
+    "lambda_load",
+    "lambda_cap",
+    "lambda_batt",
+    "advertise_min_gain_s",
+    "lookahead_s",
+    "advertise_margin_s"
+  ],
+  "trials": 60,
+  "objective": "order_time_mean_s + 0.5*order_time_p95_s*(1-on_time_rate) + 2*max(0, messages_per_task-30)",
+  "tuning_scenarios": [
+    "workload-spike",
+    "random-load",
+    "congestion"
+  ],
+  "tuning_seeds": [
+    100,
+    109
+  ],
+  "best_value": 56.419,
+  "default_value": 57.1997,
+  "minutes": 11.2
+}

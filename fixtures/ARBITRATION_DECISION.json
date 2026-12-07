@@ -1,0 +1,25 @@
+{
+  "topic": "biohive/global/arbitration",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-ARBITRATION_DECISION",
+    "correlation_id": "TASK-509",
+    "causation_id": null,
+    "event": "ARBITRATION_DECISION",
+    "sender": "global-coordinator",
+    "sim_time": 120.0,
+    "expires_at_sim": 150.0,
+    "timestamp": "2026-12-06T05:23:22.037451Z",
+    "schema_version": 2,
+    "payload": {
+      "subject": "TASK-509",
+      "ranking": [
+        "B",
+        "A",
+        "D",
+        "C"
+      ],
+      "reason": "lowest forecast load first",
+      "sim_time": 12.0
+    }
+  }
+}

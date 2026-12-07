@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "Priority": {
+      "enum": [
+        "LOW",
+        "NORMAL",
+        "HIGH",
+        "URGENT"
+      ],
+      "title": "Priority",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "MOVEMENT_INTENT: shared with the k nearest movers (QoS 0).",
+  "properties": {
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "from_node": {
+      "title": "From Node",
+      "type": "string"
+    },
+    "next_nodes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Next Nodes",
+      "type": "array"
+    },
+    "speed_mps": {
+      "default": 0.0,
+      "title": "Speed Mps",
+      "type": "number"
+    },
+    "priority": {
+      "$ref": "#/$defs/Priority",
+      "default": "NORMAL"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    }
+  },
+  "required": [
+    "worker_id",
+    "from_node",
+    "sim_time"
+  ],
+  "title": "MovementIntent",
+  "type": "object"
+}

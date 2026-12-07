@@ -1,0 +1,29 @@
+{
+  "topic": "biohive/zones/A/status",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-ZONE_STATUS",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "ZONE_STATUS",
+    "sender": "zone-agent-A",
+    "sim_time": 0.0,
+    "expires_at_sim": 15.0,
+    "timestamp": "2026-12-06T05:23:11.653764Z",
+    "schema_version": 2,
+    "payload": {
+      "zone": "A",
+      "mode": "NORMAL",
+      "load": 0.0,
+      "pending_tasks": 0,
+      "active_tasks": 0,
+      "workers_total": 0,
+      "workers_available": 0,
+      "loans_in": 0,
+      "loans_out": 0,
+      "active_signals": [],
+      "help_given": 0,
+      "help_received": 0,
+      "sim_time": 0.0
+    }
+  }
+}

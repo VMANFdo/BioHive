@@ -1,0 +1,95 @@
+{
+  "$defs": {
+    "InventoryTxnType": {
+      "enum": [
+        "RECEIVE",
+        "SOFT_RESERVE",
+        "BIND",
+        "RELEASE",
+        "PICK",
+        "MOVE",
+        "DISPATCH",
+        "RETURN",
+        "ADJUST",
+        "QUARANTINE"
+      ],
+      "title": "InventoryTxnType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "INVENTORY_RESERVED / BOUND / RELEASED / PICKED",
+  "properties": {
+    "txn_id": {
+      "title": "Txn Id",
+      "type": "string"
+    },
+    "txn_type": {
+      "$ref": "#/$defs/InventoryTxnType"
+    },
+    "sku": {
+      "title": "Sku",
+      "type": "string"
+    },
+    "location_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Location Id"
+    },
+    "to_location": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "To Location"
+    },
+    "quantity": {
+      "title": "Quantity",
+      "type": "integer"
+    },
+    "order_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Order Id"
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Task Id"
+    }
+  },
+  "required": [
+    "txn_id",
+    "txn_type",
+    "sku",
+    "quantity"
+  ],
+  "title": "InventoryEvent",
+  "type": "object"
+}

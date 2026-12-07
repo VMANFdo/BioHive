@@ -1,0 +1,58 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "INVENTORY_ALERT",
+  "properties": {
+    "sku": {
+      "title": "Sku",
+      "type": "string"
+    },
+    "location_id": {
+      "title": "Location Id",
+      "type": "string"
+    },
+    "zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "available": {
+      "title": "Available",
+      "type": "integer"
+    },
+    "threshold": {
+      "title": "Threshold",
+      "type": "integer"
+    },
+    "minutes_to_stockout": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Minutes To Stockout"
+    }
+  },
+  "required": [
+    "sku",
+    "location_id",
+    "zone",
+    "available",
+    "threshold"
+  ],
+  "title": "InventoryAlert",
+  "type": "object"
+}

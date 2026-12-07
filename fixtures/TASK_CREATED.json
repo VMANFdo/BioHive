@@ -1,0 +1,30 @@
+{
+  "topic": "biohive/zones/A/tasks",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-TASK_CREATED",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "TASK_CREATED",
+    "sender": "global-coordinator",
+    "sim_time": 1.0,
+    "expires_at_sim": 31.0,
+    "timestamp": "2026-12-06T05:23:11.686450Z",
+    "schema_version": 2,
+    "payload": {
+      "task_id": "TASK-501",
+      "order_id": "ORD-1024",
+      "task_type": "PICKING",
+      "owner_zone": "A",
+      "location_id": "A-01-R01",
+      "graph_node": "A-01",
+      "sku": "SKU-101",
+      "quantity": 2,
+      "priority": "HIGH",
+      "required_capabilities": [
+        "PICKING"
+      ],
+      "estimated_duration_s": 20.0,
+      "deadline_sim": 300.0
+    }
+  }
+}

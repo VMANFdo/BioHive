@@ -1,0 +1,75 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "SHORT_PICK: less stock at the location than expected.",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "sku": {
+      "title": "Sku",
+      "type": "string"
+    },
+    "location_id": {
+      "title": "Location Id",
+      "type": "string"
+    },
+    "expected": {
+      "title": "Expected",
+      "type": "integer"
+    },
+    "found": {
+      "title": "Found",
+      "type": "integer"
+    },
+    "rebound_location": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rebound Location"
+    },
+    "new_task_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "New Task Id"
+    }
+  },
+  "required": [
+    "task_id",
+    "zone",
+    "sku",
+    "location_id",
+    "expected",
+    "found"
+  ],
+  "title": "ShortPick",
+  "type": "object"
+}

@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "description": "SIM_COMMAND: dashboard simulation controls and fault injection.",
+  "properties": {
+    "command": {
+      "pattern": "^(GENERATE_ORDERS|ADD_WORKER|REMOVE_WORKER|MOVE_WORKER|RAISE_WORKLOAD|FORCE_CONGESTION|CLEAR_CONGESTION|BLOCK_AISLE|UNBLOCK_AISLE|MAKE_UNAVAILABLE|RESTORE|DISCONNECT_COORDINATOR|DISCONNECT_ZONE|RECONNECT|PARTITION|HEAL|SET_MESSAGE_LOSS|SET_DELAY|DATABASE_DOWN|DATABASE_UP|SHORT_STOCK|SET_SPEED|RESET)$",
+      "title": "Command",
+      "type": "string"
+    },
+    "params": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "title": "Params",
+      "type": "object"
+    }
+  },
+  "required": [
+    "command"
+  ],
+  "title": "SimCommand",
+  "type": "object"
+}

@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "TASK_RESERVED: ledger record of a reservation (informational, for dashboard / 04).",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "reservation_id": {
+      "title": "Reservation Id",
+      "type": "string"
+    },
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "worker_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "owner_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "lease_expires_sim": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lease Expires Sim"
+    },
+    "losing_bids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Losing Bids",
+      "type": "array"
+    },
+    "queued": {
+      "default": false,
+      "title": "Queued",
+      "type": "boolean"
+    },
+    "batch_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Batch Id"
+    }
+  },
+  "required": [
+    "task_id",
+    "reservation_id",
+    "worker_id",
+    "worker_zone",
+    "owner_zone"
+  ],
+  "title": "TaskReserved",
+  "type": "object"
+}

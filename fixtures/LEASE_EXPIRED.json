@@ -1,0 +1,22 @@
+{
+  "topic": "biohive/zones/A/tasks",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-LEASE_EXPIRED",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "LEASE_EXPIRED",
+    "sender": "core-services",
+    "sim_time": 12.0,
+    "expires_at_sim": 42.0,
+    "timestamp": "2026-12-06T05:23:17.256556Z",
+    "schema_version": 2,
+    "payload": {
+      "task_id": "TASK-501",
+      "owner_zone": "A",
+      "worker_id": "R1",
+      "reservation_id": "RSV-000001",
+      "lease_expires_sim": 11.0,
+      "remaining_qty": 2
+    }
+  }
+}
