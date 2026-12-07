@@ -53,6 +53,57 @@ BIOHIVE_PG_URL=postgresql://biohive:biohive@localhost:5432/biohive \
 BIOHIVE_MQTT=localhost:1883 python -m pytest -q          # all 183 tests, the ledger tests on both databases
 ```
 
+## 3D Digital Twin Simulation & Operations Dashboard
+
+An interactive Three.js 3D warehouse twin and real-time operations dashboard lives in `src/` and connects to the authoritative `Simulation` engine via the additive FastAPI + WebSocket bridge in `api/`.
+
+### Prerequisites
+
+- **Python 3.11+**
+- **Node.js 20+** and **npm**
+
+### Option A: Run Locally with Live Python Simulation (Recommended)
+
+Run the Python backend and Vite frontend in two terminals from the repository root:
+
+**1. Start the Python simulation API & WebSocket server (port `8000`):**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate                  # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt -r api/requirements.txt
+uvicorn api.server:app --host 127.0.0.1 --port 8000
+```
+
+**2. Start the 3D Digital Twin dashboard (port `3000`):**
+
+```bash
+npm install
+npm run dev
+```
+
+Open **http://localhost:3000** in your browser. Vite proxies `/api/*` and `/ws/sim` directly to `127.0.0.1:8000`, and the top bar will display **Live Python Sim**.
+
+### Option B: Frontend Preview Mode (No Python Server)
+
+If you start only the frontend (`npm install && npm run dev`) without the Python backend running, the dashboard automatically switches to the browser **Preview Adapter** using the same four-zone warehouse layout and SKU data. Once you start `uvicorn api.server:app --host 127.0.0.1 --port 8000`, click the refresh icon next to **Preview Adapter · Setup Live API** in the top bar to switch to the live Python engine.
+
+### How to Operate the Simulation
+
+- **Transport & Speed:** Click **Start Sim** (top right) or **Play** (bottom dock) to advance simulation time, **+1s** to single-step while paused, **Reset** to re-seed, or **`0.5x`–`8x`** to adjust playback speed.
+- **Submit Orders:** Use **Quick Order** for a random order, or expand **Order Builder** to specify SKU, quantity, priority (`LOW`–`URGENT`), or trigger a **Multi-Zone Demo Wave (3 SKUs)**.
+- **Scenarios & Controllers:** Expand **Scenarios** to run any of the 18 scenarios (`happy`, `workload-spike`, `congestion`, `worker-failure`, `database-down`, etc.), compare controllers (`BIOHIVE`, `B1_GREEDY`, `B2_OPTIMIZER`, `B3_NO_COOP`), or switch between `star` and `loops` topologies.
+- **3D Camera & Inspection:** Drag to orbit, right-drag to pan, scroll to zoom, or jump via **Iso / Top / Zone A–D / PACK-01** presets. Click any worker (`W1–W12`), AMR (`R1–R4`), rack, or aisle in 3D to inspect live tasks, battery, stock, or toggle **Follow**.
+- **Faults & Independent Safety Stops:** Expand **Faults & Safety** to block or congest aisles, drop/restore zones, the coordinator, or the ledger, or trigger an off-bus **Emergency Stop** (`ALL`, `ZONE`, `AISLE`, or per-resource) and **Clear Stops**.
+
+### Digital Twin API Tests & Frontend Checks
+
+```bash
+python -m pytest -q tests/test_twin_api.py   # verify runtime, safety stops, narrow-aisle guard, and WebSocket API
+npm run lint                                 # TypeScript check
+npm run build                                # production Vite bundle
+```
+
 ## How it fits together
 
 ```text
