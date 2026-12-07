@@ -1,0 +1,62 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "WORKER_LOANED / WORKER_RETURNED",
+  "properties": {
+    "loan_id": {
+      "title": "Loan Id",
+      "type": "string"
+    },
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "from_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "to_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Task Id"
+    },
+    "preemptive": {
+      "default": false,
+      "title": "Preemptive",
+      "type": "boolean"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    }
+  },
+  "required": [
+    "loan_id",
+    "worker_id",
+    "from_zone",
+    "to_zone",
+    "sim_time"
+  ],
+  "title": "WorkerLoan",
+  "type": "object"
+}

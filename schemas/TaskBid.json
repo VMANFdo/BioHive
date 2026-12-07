@@ -1,0 +1,110 @@
+{
+  "$defs": {
+    "CostComponents": {
+      "additionalProperties": false,
+      "description": "Raw quantities a bidder sends. The OWNER computes the cost from these with\nbiohive_contracts.scoring.cost_seconds(), so bids from different zones are comparable\n(fixes review finding C2: per-set normalisation made scores incomparable).",
+      "properties": {
+        "t_travel": {
+          "minimum": 0,
+          "title": "T Travel",
+          "type": "number"
+        },
+        "t_queue": {
+          "minimum": 0,
+          "title": "T Queue",
+          "type": "number"
+        },
+        "t_cong": {
+          "minimum": 0,
+          "title": "T Cong",
+          "type": "number"
+        },
+        "t_handle": {
+          "minimum": 0,
+          "title": "T Handle",
+          "type": "number"
+        },
+        "load": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Load",
+          "type": "number"
+        },
+        "cap_match": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Cap Match",
+          "type": "number"
+        },
+        "battery_penalty": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Battery Penalty",
+          "type": "number"
+        }
+      },
+      "required": [
+        "t_travel",
+        "t_queue",
+        "t_cong",
+        "t_handle",
+        "load"
+      ],
+      "title": "CostComponents",
+      "type": "object"
+    },
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "TASK_BID: contract net step 2. The bidder has placed a hold on worker_id.",
+  "properties": {
+    "bid_id": {
+      "title": "Bid Id",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "bidder_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "components": {
+      "$ref": "#/$defs/CostComponents"
+    },
+    "bidder_cost_s": {
+      "minimum": 0,
+      "title": "Bidder Cost S",
+      "type": "number"
+    },
+    "hold_until_sim": {
+      "title": "Hold Until Sim",
+      "type": "number"
+    }
+  },
+  "required": [
+    "bid_id",
+    "task_id",
+    "bidder_zone",
+    "worker_id",
+    "components",
+    "bidder_cost_s",
+    "hold_until_sim"
+  ],
+  "title": "TaskBid",
+  "type": "object"
+}

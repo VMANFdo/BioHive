@@ -1,0 +1,31 @@
+{
+  "topic": "biohive/zones/C/signals/workload",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-WORKLOAD_NORMAL",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "WORKLOAD_NORMAL",
+    "sender": "zone-agent-C",
+    "sim_time": 11.0,
+    "expires_at_sim": 41.0,
+    "timestamp": "2026-12-06T05:23:12.502743Z",
+    "schema_version": 2,
+    "payload": {
+      "signal_id": "SIG-C-00002",
+      "signal": "WORKLOAD_NORMAL",
+      "zone": "C",
+      "severity": "INFO",
+      "aisle": null,
+      "resource_id": null,
+      "sku": null,
+      "field": null,
+      "value": 0.286,
+      "sources": 1,
+      "activation_threshold": null,
+      "recovery_threshold": null,
+      "activated_sim": 11.0,
+      "ttl_s": 60.0,
+      "clears_signal_id": "SIG-C-00001"
+    }
+  }
+}

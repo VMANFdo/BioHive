@@ -1,0 +1,21 @@
+{
+  "topic": "biohive/zones/A/tasks",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-TASK_FAILED",
+    "correlation_id": "TASK-501",
+    "causation_id": null,
+    "event": "TASK_FAILED",
+    "sender": "core-services",
+    "sim_time": 120.0,
+    "expires_at_sim": 150.0,
+    "timestamp": "2026-12-06T05:23:22.023865Z",
+    "schema_version": 2,
+    "payload": {
+      "task_id": "TASK-501",
+      "owner_zone": "A",
+      "reason": "REASSIGN_LIMIT_REACHED",
+      "worker_id": null,
+      "reassign_count": 3
+    }
+  }
+}

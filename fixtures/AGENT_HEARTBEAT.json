@@ -1,0 +1,21 @@
+{
+  "topic": "biohive/agents/core-services/heartbeat",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-AGENT_HEARTBEAT",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "AGENT_HEARTBEAT",
+    "sender": "core-services",
+    "sim_time": 0.0,
+    "expires_at_sim": 15.0,
+    "timestamp": "2026-12-06T05:23:11.651911Z",
+    "schema_version": 2,
+    "payload": {
+      "agent_id": "core-services",
+      "zone": null,
+      "mode": "NORMAL",
+      "queue_depth": 0,
+      "sim_time": 0.0
+    }
+  }
+}

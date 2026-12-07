@@ -1,0 +1,22 @@
+{
+  "topic": "biohive/zones/A/tasks",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-TASK_STATUS",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "TASK_STATUS",
+    "sender": "core-services",
+    "sim_time": 1.0,
+    "expires_at_sim": 31.0,
+    "timestamp": "2026-12-06T05:23:11.685589Z",
+    "schema_version": 2,
+    "payload": {
+      "task_id": "TASK-501",
+      "state": "AVAILABLE",
+      "previous": "CREATED",
+      "owner_zone": "A",
+      "worker_id": null,
+      "reason": "VALIDATED"
+    }
+  }
+}

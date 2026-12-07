@@ -1,0 +1,31 @@
+{
+  "topic": "biohive/zones/C/signals/workload",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-WORKLOAD_SPIKE",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "WORKLOAD_SPIKE",
+    "sender": "zone-agent-C",
+    "sim_time": 1.0,
+    "expires_at_sim": 61.0,
+    "timestamp": "2026-12-06T05:23:12.256769Z",
+    "schema_version": 2,
+    "payload": {
+      "signal_id": "SIG-C-00001",
+      "signal": "WORKLOAD_SPIKE",
+      "zone": "C",
+      "severity": "CRITICAL",
+      "aisle": null,
+      "resource_id": null,
+      "sku": null,
+      "field": null,
+      "value": 0.4,
+      "sources": 1,
+      "activation_threshold": 0.8,
+      "recovery_threshold": 0.65,
+      "activated_sim": 1.0,
+      "ttl_s": 60.0,
+      "clears_signal_id": null
+    }
+  }
+}

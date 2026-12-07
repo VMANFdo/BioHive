@@ -1,0 +1,29 @@
+{
+  "topic": "biohive/movement/routes",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-ROUTE_UPDATE",
+    "correlation_id": "TASK-501",
+    "causation_id": null,
+    "event": "ROUTE_UPDATE",
+    "sender": "movement-engine",
+    "sim_time": 120.0,
+    "expires_at_sim": 150.0,
+    "timestamp": "2026-12-06T05:23:22.038911Z",
+    "schema_version": 2,
+    "payload": {
+      "worker_id": "W1",
+      "task_id": "TASK-501",
+      "path": [
+        "A-HUB",
+        "C-HUB",
+        "C-02"
+      ],
+      "distance_m": 56.0,
+      "time_s": 46.7,
+      "cost": 71.4,
+      "congestion_cost": 15.4,
+      "risk_cost": 0.0,
+      "reason": "CONGESTION"
+    }
+  }
+}

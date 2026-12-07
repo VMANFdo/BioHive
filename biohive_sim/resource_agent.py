@@ -1,0 +1,586 @@
+"""Resource Agent (component 26): one per human worker or AMR. The "individual forager".
+
+Messages and ledger calls (rule 11: executor reports, owner writes):
+  AWARD (resources/<R>/commands) ... confirm within the lease -> CONFIRM to the owner zone,
+                                     or DECLINE (busy, battery, offline)
+     queued=True ................... look-ahead task (07 A1): kept until the current task is done,
+                                     then CONFIRMed (resent until the owner accepts it)
+     batch_id ...................... pick batch (07 A2): every member is CONFIRMed at once and
+                                     done in the award's sequence
+     busy, but the ledger says my task was taken away (URGENT pre-emption, 07 G) -> drop it, take the new one
+  travel ........................... congestion-aware route; enters/leaves aisles in the world;
+                                     waits (yield_wait_s) before entering a nearly full aisle and says so
+                                     with MOVEMENT_ALERT(kind=YIELD) (evidence for 06 S1)
+  arrival .......................... TASK_PROGRESS(TRAVEL, measured duration) for learning (L2), then
+                                     TASK_PROGRESS(STARTED) -> owner moves task to IN_PROGRESS
+  pick ............................. Ledger.confirm_line (its OWN bound lines only); a hidden
+                                     shortage -> Ledger.report_short; then TASK_PROGRESS(LINE_CONFIRMED)
+  every lease_renew_s .............. Ledger.renew_lease; refused -> the task is no longer mine: drop it
+  every heartbeat_s ................ RESOURCE_HEARTBEAT + WORKER_STATUS (retained)
+  ledger down ...................... picks are queued as FACTS and replayed later (rule 12)
+  WORKER_LOANED (pre-emptive) ...... walk to the borrower's hub and work for that zone (L6);
+                                     WORKER_RETURNED -> back home
+  idle ............................. self-selects low-priority work (response thresholds, shared
+                                     definitions in scoring.py, 07 E / A8); AMRs opportunity-charge at the hub
+"""
+from __future__ import annotations
+
+import random
+import zlib
+from typing import Optional
+
+from biohive_contracts import (
+    Capability, Config, DecisionType, Event, FactType, ResourceType, SELF_SELECT_TYPES, Severity, TaskType,
+    WorkerStatus, ZoneId, self_select_probability, stimulus, theta_after_idle, theta_after_work, topics,
+)
+from biohive_contracts.models import (
+    Award, Confirm, Decline, Fact, LeaseEvent, MovementAlert, OptionScore, ResourceHeartbeat, Signal, TaskCreated,
+    TaskProgress, WorkerLoan, WorkerLocation, WorkerStatusMsg,
+)
+from biohive_core.ledger import Conflict, Ledger, LedgerError, Rejected
+
+from .learning import ChangeRegistry, EstimatorStore
+from .runtime import Agent
+from .world import World
+
+IDLE, CONFIRMING, TRAVEL, PICK, RETURN, CHARGE = "IDLE", "CONFIRMING", "TRAVEL", "PICK", "RETURN", "CHARGE"
+CONFIRM_RESEND_S = 2.0
+
+
+class ResourceAgent(Agent):
+    def __init__(self, row: dict, bus, clock, cfg: Config, world: World, ledger: Ledger, est: EstimatorStore,
+                 seed: int = 0, deaf: bool = False, pick_noise: float = 0.2, decision_sink=None,
+                 registry: Optional[ChangeRegistry] = None):
+        super().__init__(f"resource-{row['worker_id']}", bus, clock, cfg, decision_sink)
+        self.id = row["worker_id"]
+        self.rtype = ResourceType(row["resource_type"])
+        self.home_zone = ZoneId(row["home_zone"])
+        self.zone = ZoneId(row["zone_id"])
+        self.caps = [Capability(c) for c in row["capabilities"].split(",")]
+        self.speed = float(row["speed_mps"])
+        self.node = row["location_node"]
+        self.battery: Optional[float] = row["battery"]
+        self.world, self.ledger, self.est = world, ledger, est
+        self.registry = registry
+        self.rng = random.Random(seed * 1_000_003 + zlib.crc32(self.id.encode()))
+        self.deaf, self.pick_noise = deaf, pick_noise
+
+        self.status = WorkerStatus.AVAILABLE
+        self.phase = IDLE
+        self.task: Optional[TaskCreated] = None
+        self.reservation: Optional[str] = None
+        self.owner_zone: Optional[ZoneId] = None
+        self.queued: Optional[tuple[TaskCreated, str, ZoneId]] = None      # look-ahead task (A1)
+        self.batch: list[tuple[TaskCreated, str, ZoneId]] = []             # rest of the pick batch (A2)
+        self.batch_id: Optional[str] = None
+        self.confirming: dict[str, tuple[str, ZoneId, float]] = {}         # task -> (rsv, owner, last CONFIRM)
+        self.award_msg: dict[str, str] = {}                                 # task -> AWARD message id (CONFIRM's causation)
+        self.loan_zone: Optional[ZoneId] = None                            # pre-emptive loan target (L6)
+        self.path: list[str] = []
+        self.edge_progress = 0.0
+        self.timer = 0.0
+        self.pick_s = 0.0
+        self.task_t0 = 0.0
+        self.busy_s = 0.0
+        self.dist_m = 0.0
+        self.facts: list[Fact] = []
+        self.done_locally: set[str] = set()
+        self.congested: set[str] = set()
+        self._since_renew = 0.0
+        self._since_loc = 0.0
+        self._leg_from: Optional[str] = None
+        self._leg_t0 = 0.0
+        self._yield_until = 0.0
+        self._yielded_for: Optional[str] = None
+        self._alert_n = 0
+        self.offers: dict[str, tuple[TaskCreated, float]] = {}
+        self.theta = {t.value: 0.5 for t in SELF_SELECT_TYPES}
+        self._theta_logged = dict(self.theta)
+
+        self.listen(topics.resource_topic(self.id, "commands"))
+        self.listen(topics.ALL_ZONE_SIGNALS)
+        self.listen(topics.ALL_ZONE_TASKS)
+        self.listen(topics.ALL_ZONE_ASSISTANCE)
+        self.on(Event.AWARD, self._on_award)
+        self.on(Event.BID_LOST, lambda e, p: None)
+        self.on(Event.CONGESTION, self._on_signal)
+        self.on(Event.CONGESTION_CLEARED, self._on_signal)
+        self.on(Event.AISLE_BLOCKED, self._on_signal)
+        self.on(Event.TASK_CREATED, self._on_task_created)
+        self.on(Event.TASK_ACCEPTED, self._on_accepted)
+        self.on(Event.WORKER_LOANED, self._on_loaned)
+        self.on(Event.WORKER_RETURNED, self._on_returned)
+
+    # ------------------------------------------------------------ status messages
+    def remaining_s(self) -> float:
+        """Seconds of committed work left: current task (travel + pick) plus the rest of the batch."""
+        if not self.task:
+            return 0.0
+        left = max(0.0, self.pick_s) if self.phase == PICK else self.task.estimated_duration_s
+        travel = self.world.distance(self.node, self.task.graph_node) / self.speed
+        cur = self.task.graph_node
+        for t, _, _ in self.batch:
+            travel += self.world.distance(cur, t.graph_node) / self.speed
+            left += t.estimated_duration_s
+            cur = t.graph_node
+        return max(0.0, left + travel)
+
+    def load(self) -> float:
+        return max(0.0, min(1.0, self.remaining_s() / self.cfg["zone_load_horizon_s"]))
+
+    def status_msg(self, status: Optional[WorkerStatus] = None) -> WorkerStatusMsg:
+        rem = self.remaining_s()
+        return WorkerStatusMsg(
+            worker_id=self.id, resource_type=self.rtype, home_zone=self.home_zone, zone=self.zone, location=self.node,
+            status=status or self.status, load=max(0.0, min(1.0, rem / self.cfg["zone_load_horizon_s"])),
+            queue_s=round(rem, 3), capabilities=self.caps,
+            active_task_id=self.task.task_id if self.task else None,
+            queued_task_id=self.queued[0].task_id if self.queued else None,
+            battery=None if self.battery is None else round(max(0.0, min(1.0, self.battery)), 4), sim_time=self.clock.now())
+
+    def publish_status(self) -> None:
+        self.send(Event.WORKER_STATUS, self.status_msg(), correlation_id=self.id)
+
+    def on_heartbeat(self) -> None:
+        self.send(Event.RESOURCE_HEARTBEAT, ResourceHeartbeat(
+            worker_id=self.id, status=self.status, active_task_id=self.task.task_id if self.task else None,
+            battery=None if self.battery is None else round(max(0.0, min(1.0, self.battery)), 4), sim_time=self.clock.now()))
+        self.publish_status()
+
+    # ------------------------------------------------------------ handlers
+    def _on_signal(self, env, p: Signal) -> None:
+        if not p.aisle:
+            return
+        if p.signal.value in ("CONGESTION", "AISLE_BLOCKED"):
+            self.congested.add(p.aisle)
+        else:
+            self.congested.discard(p.aisle)
+
+    def _on_task_created(self, env, p: TaskCreated) -> None:
+        if p.task_type in SELF_SELECT_TYPES:
+            self.offers[p.task_id] = (p, self.clock.now())
+
+    def _decline(self, env, p: Award, reason: str) -> None:
+        self.award_msg.pop(p.task_id, None)
+        self.send(Event.DECLINE, Decline(task_id=p.task_id, reservation_id=p.reservation_id, worker_id=self.id,
+                                         reason=reason), correlation_id=p.task_id, zone=p.owner_zone.value,
+                  causation_id=env.message_id)
+
+    def _still_mine(self, task_id: str) -> Optional[bool]:
+        """Ledger view of my current task; None when the ledger cannot say."""
+        if not self.ledger.available:
+            return None
+        row = self.ledger.task(task_id)
+        return bool(row) and row["assigned_worker"] == self.id and row["state"] in ("RESERVED", "ACCEPTED", "IN_PROGRESS",
+                                                                                  "ON_HOLD")
+
+    def _on_accepted(self, env, p) -> None:
+        if p.worker_id == self.id:
+            self.confirming.pop(p.task_id, None)
+            self.award_msg.pop(p.task_id, None)
+
+    def _on_award(self, env, p: Award) -> None:
+        if p.worker_id != self.id or self.deaf:
+            return
+        self.award_msg[p.task_id] = env.message_id
+        mine = {self.task.task_id} if self.task else set()
+        mine |= {t.task_id for t, _, _ in self.batch} | ({self.queued[0].task_id} if self.queued else set())
+        if p.task_id in mine:
+            return                                        # duplicate award for my own task
+        if self.status in (WorkerStatus.OFFLINE, WorkerStatus.UNAVAILABLE):
+            return self._decline(env, p, "BUSY")
+        if self.rtype == ResourceType.AMR and not self._energy_ok(p.task):
+            return self._decline(env, p, "BATTERY_INSUFFICIENT")
+        if p.batch_id and self.task is not None and p.batch_id == self.batch_id:
+            self.batch.append((p.task, p.reservation_id, p.owner_zone))       # later stop of my batch: confirm now
+            self._confirm(p.task.task_id, p.reservation_id, p.owner_zone)
+            self.publish_status()
+            return
+        if p.queued:
+            if self.task is None:                          # my live task is already done: confirm at once
+                return self._take(p.task, p.reservation_id, p.owner_zone)
+            if self.queued is not None or self.batch:
+                return self._decline(env, p, "QUEUE_FULL")
+            self.queued = (p.task, p.reservation_id, p.owner_zone)
+            self.publish_status()
+            return
+        if self.task is not None:
+            if self.phase in (CONFIRMING, TRAVEL) and not self.batch and self.queued is None \
+                    and self._still_mine(self.task.task_id) is False:
+                self.stats["preempted"] += 1               # URGENT work took my not-started task (07 G)
+                self._drop("PREEMPTED", keep_zone=True)
+            else:
+                return self._decline(env, p, "BUSY")
+        self.batch_id = p.batch_id
+        self._take(p.task, p.reservation_id, p.owner_zone)
+
+    def _take(self, task: TaskCreated, reservation_id: str, owner: ZoneId) -> None:
+        self.task, self.reservation, self.owner_zone = task, reservation_id, owner
+        self.status = WorkerStatus.ASSIGNED
+        self.phase = CONFIRMING
+        self.timer = self.cfg["human_accept_delay_s"] if self.rtype == ResourceType.HUMAN else 0.0
+        self.task_t0 = self.clock.now()
+        self.zone = owner
+        self._since_renew = 0.0
+
+    def _confirm(self, task_id: str, rsv: str, owner: ZoneId) -> None:
+        self.send(Event.CONFIRM, Confirm(task_id=task_id, reservation_id=rsv, worker_id=self.id),
+                  correlation_id=task_id, zone=owner.value, causation_id=self.award_msg.get(task_id))
+        self.confirming[task_id] = (rsv, owner, self.clock.now())
+
+    def _energy_ok(self, task: TaskCreated) -> bool:
+        if self.battery is None:
+            return True
+        d = self.world.distance(self.node, task.graph_node) + self.world.distance(task.graph_node, f"{self.home_zone}-HUB")
+        need = d * self.cfg["battery_drain_per_m"] + 0.10
+        return self.battery - need >= self.cfg["battery_min_for_task"] - 0.10 and self.battery >= self.cfg["battery_min_for_task"]
+
+    # ------------------------------------------------------------ loans (L6)
+    def base_zone(self) -> ZoneId:
+        return self.loan_zone or self.home_zone
+
+    def _on_loaned(self, env, p: WorkerLoan) -> None:
+        if p.worker_id != self.id:
+            return
+        if not p.preemptive:
+            self.loan_zone = None                          # a task loan replaces any pre-emptive one
+            return
+        self.loan_zone = p.to_zone
+        if self.task is None:
+            self.zone = p.to_zone
+            self._go_base()
+
+    def _on_returned(self, env, p: WorkerLoan) -> None:
+        if p.worker_id != self.id or not p.preemptive or self.loan_zone != p.to_zone:
+            return
+        self.loan_zone = None
+        if self.task is None:
+            self.zone = self.home_zone
+            self._go_base()
+
+    def _go_base(self) -> None:
+        if self.phase in (IDLE, RETURN):
+            self._route_to(f"{self.base_zone()}-HUB")
+            self.phase = RETURN if self.path else IDLE
+        self.publish_status()
+
+    # ------------------------------------------------------------ lifecycle
+    def crash(self) -> None:
+        super().crash()
+        self.world.leave_all(self.id)
+
+    def recover(self) -> None:
+        super().recover()
+        self._drop("RESTORED")
+        self.status = WorkerStatus.AVAILABLE
+        self.publish_status()
+
+    def _drop(self, why: str, keep_zone: bool = False) -> None:
+        self.stats[f"dropped_{why}"] += 1
+        if self.task:
+            self.confirming.pop(self.task.task_id, None)
+        if why != "PREEMPTED":
+            self.queued, self.batch, self.batch_id = None, [], None
+            self.confirming.clear()
+        self.task, self.reservation, self.owner_zone = None, None, None
+        self.phase, self.path, self.status = IDLE, [], WorkerStatus.AVAILABLE
+        if not keep_zone:
+            self.zone = self.base_zone()
+
+    # ------------------------------------------------------------ tick
+    def step(self, dt: float) -> None:
+        if self.task is not None:
+            self.busy_s += dt
+        self._replay_facts()
+        self._renew(dt)
+        self._resend_confirms()
+        if self.phase == CONFIRMING:
+            self.timer -= dt
+            if self.timer <= 0:
+                self._confirm(self.task.task_id, self.reservation, self.owner_zone)
+                self._start_leg()
+                self.publish_status()
+        elif self.phase in (TRAVEL, RETURN):
+            self._walk(dt)
+        elif self.phase == PICK:
+            self._pick(dt)
+        elif self.phase == CHARGE:
+            self.battery = min(1.0, self.battery + self.cfg["battery_charge_per_s"] * dt)
+            if self.battery >= 0.95:
+                self.phase, self.status = IDLE, WorkerStatus.AVAILABLE
+                self.publish_status()
+        if self.phase == IDLE and self.task is None:
+            self._idle(dt)
+        self._since_loc += dt
+        if self._since_loc >= 5 and self.phase in (TRAVEL, RETURN):
+            self._since_loc = 0.0
+            x, y = self.world.position(self.node)
+            self.send(Event.WORKER_LOCATION, WorkerLocation(worker_id=self.id, node=self.node, x=x, y=y,
+                                                            speed_mps=self.speed, sim_time=self.clock.now()))
+
+    def _start_leg(self) -> None:
+        self._route_to(self.task.graph_node)
+        self.phase = TRAVEL
+        self._leg_from, self._leg_t0 = self.node, self.clock.now()
+
+    def _resend_confirms(self) -> None:
+        """A CONFIRM can be refused while the owner has not activated a queued task yet, or be lost:
+        resend it every CONFIRM_RESEND_S until TASK_ACCEPTED, while the task is still mine and RESERVED."""
+        if not self.confirming or not self.ledger.available:
+            return
+        now = self.clock.now()
+        for tid, (rsv, owner, last) in sorted(self.confirming.items()):
+            if now - last < CONFIRM_RESEND_S:
+                continue
+            row = self.ledger.task(tid)
+            if row and row["assigned_worker"] == self.id and row["reservation_id"] == rsv and row["state"] == "RESERVED":
+                self.stats["confirm_resent"] += 1
+                self._confirm(tid, rsv, owner)
+            else:
+                self.confirming.pop(tid, None)
+
+    def _renew(self, dt: float) -> None:
+        if self.task is None or self.phase == CONFIRMING:
+            return
+        self._since_renew += dt
+        if self._since_renew < self.cfg["lease_renew_s"]:
+            return
+        self._since_renew = 0.0
+        for t, rsv, owner in list(self.batch):            # later stops of a batch are leased too
+            try:
+                self.ledger.renew_lease(t.task_id, self.id, self.clock.now())
+            except Rejected:
+                row = self.ledger.task(t.task_id)
+                if not row or row["state"] != "RESERVED" or row["assigned_worker"] != self.id:
+                    self.batch.remove((t, rsv, owner))
+            except LedgerError:
+                pass
+        try:
+            lease = self.ledger.renew_lease(self.task.task_id, self.id, self.clock.now())
+            self.send(Event.LEASE_RENEWED, LeaseEvent(task_id=self.task.task_id, owner_zone=self.owner_zone,
+                                                      worker_id=self.id, reservation_id=self.reservation,
+                                                      lease_expires_sim=lease), correlation_id=self.task.task_id)
+        except Rejected:
+            row = self.ledger.task(self.task.task_id)
+            if row and row["state"] == "RESERVED" and row["assigned_worker"] == self.id:
+                return                                     # owner has not processed CONFIRM yet
+            self.world.leave_all(self.id)
+            self._drop("LEASE_LOST")
+        except LedgerError:
+            pass                                           # ledger down: keep working (DEGRADED)
+
+    def _route_to(self, target: str) -> None:
+        path, _ = self.world.route(self.node, target, self.congested, self.cfg["congestion_edge_penalty"])
+        self.path, self.edge_progress = path[1:], 0.0
+
+    def _should_yield(self, nxt: str) -> bool:
+        """08 hook for 06 S1: wait once before entering a nearly full aisle, and report it."""
+        now = self.clock.now()
+        if now < self._yield_until:
+            return True
+        if nxt not in self.world.capacity or self._yielded_for == nxt or self.edge_progress > 0:
+            return False
+        if self.world.occupancy(nxt) < self.cfg["yield_occupancy"] or self.id in self.world.occupants[nxt]:
+            return False
+        self._yielded_for = nxt
+        self._yield_until = now + self.cfg["yield_wait_s"]
+        self._alert_n += 1
+        self.send(Event.MOVEMENT_ALERT, MovementAlert(alert_id=f"YLD-{self.id}-{self._alert_n:05d}", node=nxt,
+                                                      worker_ids=[self.id], kind="YIELD", severity=Severity.INFO))
+        self.stats["yields"] += 1
+        return True
+
+    def _walk(self, dt: float) -> None:
+        dist = self.speed * dt
+        moved = 0.0
+        while dist > 0 and self.path:
+            nxt = self.path[0]
+            if nxt in self.world.blocked and nxt != (self.task.graph_node if self.task else None):
+                self._route_to(self.path[-1])            # re-plan around a block
+                if not self.path or self.path[0] == nxt:
+                    break
+                continue
+            if self._should_yield(nxt):
+                break
+            left = self.world.edge_len(self.node, nxt) - self.edge_progress
+            if dist >= left:
+                dist -= left
+                moved += left
+                self.node, self.edge_progress = nxt, 0.0
+                self.path.pop(0)
+                self.world.enter(self.id, self.node)
+                self._yielded_for = None
+            else:
+                self.edge_progress += dist
+                moved += dist
+                dist = 0
+        self.dist_m += moved
+        if self.battery is not None:
+            self.battery = max(0.0, self.battery - moved * self.cfg["battery_drain_per_m"])
+        if not self.path:
+            if self.phase == TRAVEL:
+                self._arrive()
+            else:
+                self.phase = IDLE
+
+    def _arrive(self) -> None:
+        self.phase, self.status = PICK, WorkerStatus.IN_PROGRESS
+        now = self.clock.now()
+        if self._leg_from is not None:                     # measured leg time for learning (L2)
+            self.send(Event.TASK_PROGRESS, TaskProgress(task_id=self.task.task_id, worker_id=self.id, phase="TRAVEL",
+                                                        from_node=self._leg_from, duration_s=round(now - self._leg_t0, 3),
+                                                        remaining_qty=self.task.quantity, position=self.node),
+                      correlation_id=self.task.task_id)
+            self._leg_from = None
+        key = f"handle:{self.id}:{self.task.task_type.value}"
+        base = self.est.predict(key, self.task.estimated_duration_s)
+        self.pick_s = max(1.0, self.task.estimated_duration_s * (1 + self.rng.uniform(-self.pick_noise, self.pick_noise)))
+        self._pick_t0 = now
+        self._predicted_pick = base
+        self._started()
+        self.publish_status()
+
+    def _started(self) -> None:
+        self.send(Event.TASK_PROGRESS, TaskProgress(task_id=self.task.task_id, worker_id=self.id, phase="STARTED",
+                                                    remaining_qty=self.task.quantity, position=self.node),
+                  correlation_id=self.task.task_id)
+
+    def _pick(self, dt: float) -> None:
+        self.pick_s -= dt
+        if self.pick_s > 0:
+            return
+        t = self.task
+        if t.task_id in self.done_locally:
+            return self._finish()
+        row = self.ledger.task(t.task_id) if self.ledger.available else None
+        remaining = row["remaining_qty"] if row else t.quantity
+        missing = 0
+        if t.task_type == TaskType.PICKING and t.sku:
+            missing = min(remaining, self.world.shortage.get((t.sku, t.location_id), 0))
+        found = remaining - missing
+        key = f"{self.id}-{t.task_id}-{self.reservation}"
+        try:
+            if found > 0:
+                self.ledger.confirm_line(t.task_id, self.id, found, self.clock.now(), key=f"{key}-L")
+            if missing > 0:
+                self.ledger.report_short(t.task_id, self.id, missing, self.clock.now(), key=f"{key}-S")
+                self.world.shortage[(t.sku, t.location_id)] -= missing
+        except Rejected as exc:
+            if "NOT_IN_PROGRESS" in str(exc) and row and row["state"] in ("ACCEPTED", "RESERVED"):
+                self.stats["start_resent"] += 1
+                self._started()                       # STARTED may have been lost: say it again
+                self.pick_s = 1.0
+                return
+            self.world.leave_all(self.id)
+            return self._drop("REJECTED")
+        except Conflict:
+            self.pick_s = 1.0
+            return
+        except LedgerError:
+            if found > 0:                             # DEGRADED: queue the fact, replay later
+                self.facts.append(Fact(fact_type=FactType.LINE_PICKED, task_id=t.task_id, worker_id=self.id, line=1,
+                                       quantity=found, sim_time=self.clock.now(), idempotency_key=f"{key}-L"))
+            self.done_locally.add(t.task_id)
+            self.stats["facts_queued"] += 1
+        self.est.update(f"handle:{self.id}:{t.task_type.value}", self.clock.now() - self._pick_t0)
+        if t.task_type.value in self.theta:
+            self._set_theta(t.task_type.value, theta_after_work(self.theta[t.task_type.value], self.cfg["theta_learn"],
+                                                                self.cfg["theta_min"]))
+        self._finish()
+
+    def _finish(self) -> None:
+        t = self.task
+        if t.task_id in self.done_locally and self.facts:
+            return                                    # wait for the ledger before reporting completion
+        self.send(Event.TASK_PROGRESS, TaskProgress(task_id=t.task_id, worker_id=self.id, phase="LINE_CONFIRMED", line=1,
+                                                    qty_confirmed=t.quantity, remaining_qty=0, position=self.node),
+                  correlation_id=t.order_id or t.task_id)
+        self.done_locally.discard(t.task_id)
+        self.confirming.pop(t.task_id, None)
+        self.award_msg.pop(t.task_id, None)
+        if self.batch:                                # next stop of the batch (already confirmed)
+            self.task, self.reservation, self.owner_zone = self.batch.pop(0)
+            self.status, self.zone = WorkerStatus.ASSIGNED, self.owner_zone
+            self._since_renew = 0.0
+            self._start_leg()
+            self.publish_status()
+            return
+        self.batch_id = None
+        if self.queued is not None:                   # look-ahead task: confirm it now (resent if too early)
+            task, rsv, owner = self.queued
+            self.queued = None
+            self._take(task, rsv, owner)
+            self.publish_status()
+            return
+        self.task, self.reservation, self.owner_zone = None, None, None
+        self.status = WorkerStatus.AVAILABLE
+        self.zone = self.base_zone()
+        self._route_to(f"{self.zone}-HUB")
+        self.phase = RETURN if self.path else IDLE
+        self.publish_status()
+
+    def _replay_facts(self) -> None:
+        if not self.facts or not self.ledger.available:
+            return
+        for f in list(self.facts):
+            res = self.ledger.report_fact(f)
+            if not res.get("applied") and "NOT_IN_PROGRESS" in res.get("reason", "") and self.task \
+                    and self.task.task_id == f.task_id:
+                self._started()                       # the owner never saw STARTED (ledger was down): retry
+                self.stats["facts_waiting"] += 1
+                continue
+            self.stats["facts_replayed" if res.get("applied") else "facts_rejected"] += 1
+            self.facts.remove(f)
+        if self.task is not None and self.phase == PICK and self.task.task_id in self.done_locally:
+            self._finish()
+
+    def _idle(self, dt: float) -> None:
+        if self.rtype == ResourceType.AMR and self.battery is not None and self.battery < self.cfg["battery_opportunity_charge"]:
+            hub = f"{self.home_zone}-HUB"
+            if self.node == hub:
+                self.phase, self.status = CHARGE, WorkerStatus.CHARGING
+                self.publish_status()
+            else:
+                self._route_to(hub)
+                self.phase = RETURN
+            return
+        for k in list(self.theta):
+            self._set_theta(k, theta_after_idle(self.theta[k], self.cfg["theta_forget"], dt, self.cfg["theta_max"]))
+        self._self_select(dt)
+
+    def _set_theta(self, task_type: str, value: float) -> None:
+        """Thresholds adapt online; large moves go to the online-change registry (L5)."""
+        self.theta[task_type] = value
+        if self.registry is not None and abs(value - self._theta_logged[task_type]) >= self.cfg["theta_audit_delta"]:
+            self.registry.record(self.name, f"theta:{task_type}", round(self._theta_logged[task_type], 4), round(value, 4),
+                                 self.clock.now(), "THRESHOLD")
+            self._theta_logged[task_type] = value
+
+    def _self_select(self, dt: float) -> None:
+        """Response-threshold model (07 E): idle workers claim waiting low-priority work themselves.
+        Stimulus, threshold and probability come from scoring.py (shared with the Zone Agent, A8)."""
+        now = self.clock.now()
+        for tid, (t, t0) in sorted(self.offers.items()):
+            if t.owner_zone != self.base_zone():
+                continue
+            wait = now - t0
+            theta = self.theta.get(t.task_type.value, 0.5)
+            p = self_select_probability(wait, theta, dt, self.cfg["self_select_rate"])
+            if self.rng.random() >= p:
+                continue
+            row = self.ledger.task(tid) if self.ledger.available else None
+            if not row or row["state"] != "AVAILABLE":
+                self.offers.pop(tid, None)
+                continue
+            try:
+                rsv = self.ledger.reserve_task(tid, self.id, None, row["version"], now, actor=self.name)
+            except (Rejected, Conflict, LedgerError):
+                continue
+            self.offers.pop(tid, None)
+            s = stimulus(wait)
+            self.decision(DecisionType.SELF_SELECT, tid, self.id, f"stimulus {s:.2f} vs threshold {theta:.2f}",
+                          options=[OptionScore(option=self.id, cost_s=0.0,
+                                               terms={"stimulus": round(s, 3), "theta": round(theta, 3),
+                                                      "p": round(p, 4)})])
+            self._take(t, rsv, t.owner_zone)
+            return

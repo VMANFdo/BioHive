@@ -1,0 +1,27 @@
+done workload-spike BIOHIVE full
+done workload-spike BIOHIVE no_congestion_routing
+done workload-spike BIOHIVE no_load_spreading
+done workload-spike BIOHIVE no_lateness_term
+done workload-spike BIOHIVE slow_field
+done random-load BIOHIVE full
+done random-load BIOHIVE no_congestion_routing
+done random-load BIOHIVE no_load_spreading
+done random-load BIOHIVE no_lateness_term
+done random-load BIOHIVE slow_field
+
+== workload-spike (5 seeds, mean +/- 95% CI)
+controller/variant               order_time_mean_s      order_time_p95_s          on_time_rate    allocation_latency     messages_per_task        autonomy_share          zone_load_cv      utilization_mean    invariant_violatio
+BIOHIVE                            63.198 +/-1.359        83.200 +/-2.964         1.000 +/-0.000         5.800 +/-0.209        34.214 +/-0.159         0.930 +/-0.000         1.732 +/-0.000         0.594 +/-0.019         0.000 +/-0.000 
+BIOHIVE/no_congestion_routing       63.198 +/-1.359        83.200 +/-2.964         1.000 +/-0.000         5.800 +/-0.209        34.214 +/-0.159         0.930 +/-0.000         1.732 +/-0.000         0.594 +/-0.019         0.000 +/-0.000    MWU p=1.000 vs BIOHIVE
+BIOHIVE/no_load_spreading          63.198 +/-1.359        83.200 +/-2.964         1.000 +/-0.000         5.800 +/-0.209        34.214 +/-0.159         0.930 +/-0.000         1.732 +/-0.000         0.594 +/-0.019         0.000 +/-0.000    MWU p=1.000 vs BIOHIVE
+BIOHIVE/no_lateness_term           63.198 +/-1.359        83.200 +/-2.964         1.000 +/-0.000         5.800 +/-0.209        34.214 +/-0.159         0.930 +/-0.000         1.732 +/-0.000         0.594 +/-0.019         0.000 +/-0.000    MWU p=1.000 vs BIOHIVE
+BIOHIVE/slow_field                 63.198 +/-1.359        83.200 +/-2.964         1.000 +/-0.000         5.800 +/-0.209        34.214 +/-0.159         0.930 +/-0.000         1.732 +/-0.000         0.594 +/-0.019         0.000 +/-0.000    MWU p=1.000 vs BIOHIVE
+
+== random-load (5 seeds, mean +/- 95% CI)
+controller/variant               order_time_mean_s      order_time_p95_s          on_time_rate    allocation_latency     messages_per_task        autonomy_share          zone_load_cv      utilization_mean    invariant_violatio
+BIOHIVE                            49.506 +/-6.473        76.020 +/-10.758        1.000 +/-0.000         4.116 +/-3.567        22.936 +/-0.314         1.000 +/-0.000         0.181 +/-0.100         0.584 +/-0.107         0.000 +/-0.000 
+BIOHIVE/no_congestion_routing       49.506 +/-6.473        76.020 +/-10.758        1.000 +/-0.000         4.116 +/-3.567        22.936 +/-0.314         1.000 +/-0.000         0.181 +/-0.100         0.584 +/-0.107         0.000 +/-0.000    MWU p=1.000 vs BIOHIVE
+BIOHIVE/no_load_spreading          49.506 +/-6.473        76.020 +/-10.758        1.000 +/-0.000         4.116 +/-3.567        22.936 +/-0.314         1.000 +/-0.000         0.181 +/-0.100         0.584 +/-0.107         0.000 +/-0.000    MWU p=1.000 vs BIOHIVE
+BIOHIVE/no_lateness_term           49.506 +/-6.473        76.020 +/-10.758        1.000 +/-0.000         4.116 +/-3.567        22.936 +/-0.314         1.000 +/-0.000         0.181 +/-0.100         0.584 +/-0.107         0.000 +/-0.000    MWU p=1.000 vs BIOHIVE
+BIOHIVE/slow_field                 49.506 +/-6.473        76.020 +/-10.758        1.000 +/-0.000         4.116 +/-3.567        22.936 +/-0.314         1.000 +/-0.000         0.181 +/-0.100         0.584 +/-0.107         0.000 +/-0.000    MWU p=1.000 vs BIOHIVE
+

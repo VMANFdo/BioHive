@@ -1,0 +1,560 @@
+{
+  "ORDER_RECEIVED": {
+    "payload_model": "OrderPayload",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "ORDER_ACCEPTED": {
+    "payload_model": "OrderPayload",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "ORDER_REJECTED": {
+    "payload_model": "OrderPayload",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "hand-written"
+  },
+  "ORDER_CANCELLED": {
+    "payload_model": "OrderPayload",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "ORDER_PLAN": {
+    "payload_model": "OrderPlan",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "PRIORITY_UPDATE": {
+    "payload_model": "PriorityUpdate",
+    "example_topic": "biohive/global/priorities",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "hand-written"
+  },
+  "RETURN_TO_STOCK_CREATED": {
+    "payload_model": "ReturnToStockCreated",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "TASK_CREATED": {
+    "payload_model": "TaskCreated",
+    "example_topic": "biohive/zones/A/tasks",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "TASK_ADVERTISEMENT": {
+    "payload_model": "TaskAdvertisement",
+    "example_topic": "biohive/zones/A/advertisements",
+    "addressed": true,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 10,
+    "fixture": "harvested"
+  },
+  "TASK_BID": {
+    "payload_model": "TaskBid",
+    "example_topic": "biohive/zones/C/bids",
+    "addressed": true,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 5,
+    "fixture": "harvested"
+  },
+  "AWARD": {
+    "payload_model": "Award",
+    "example_topic": "biohive/resources/R1/commands",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 10,
+    "fixture": "harvested"
+  },
+  "CONFIRM": {
+    "payload_model": "Confirm",
+    "example_topic": "biohive/zones/A/bids",
+    "addressed": true,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 10,
+    "fixture": "harvested"
+  },
+  "DECLINE": {
+    "payload_model": "Decline",
+    "example_topic": "biohive/zones/A/bids",
+    "addressed": true,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 10,
+    "fixture": "hand-written"
+  },
+  "BID_LOST": {
+    "payload_model": "BidLost",
+    "example_topic": "biohive/resources/W10/commands",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "TASK_RESERVED": {
+    "payload_model": "TaskReserved",
+    "example_topic": "biohive/zones/A/tasks",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "TASK_ACCEPTED": {
+    "payload_model": "TaskAccepted",
+    "example_topic": "biohive/zones/A/tasks",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "TASK_PROGRESS": {
+    "payload_model": "TaskProgress",
+    "example_topic": "biohive/resources/R1/progress",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "TASK_STATUS": {
+    "payload_model": "TaskStatus",
+    "example_topic": "biohive/zones/A/tasks",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "TASK_COMPLETED": {
+    "payload_model": "TaskCompleted",
+    "example_topic": "biohive/zones/A/tasks",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "TASK_FAILED": {
+    "payload_model": "TaskFailed",
+    "example_topic": "biohive/zones/A/tasks",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "hand-written"
+  },
+  "TASK_CANCELLED": {
+    "payload_model": "TaskCancelled",
+    "example_topic": "biohive/zones/D/tasks",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "hand-written"
+  },
+  "LEASE_RENEWED": {
+    "payload_model": "LeaseEvent",
+    "example_topic": "biohive/resources/R1/progress",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "LEASE_EXPIRED": {
+    "payload_model": "LeaseEvent",
+    "example_topic": "biohive/zones/A/tasks",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "CONGESTION": {
+    "payload_model": "Signal",
+    "example_topic": "biohive/zones/C/signals/C-04",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 60,
+    "fixture": "harvested"
+  },
+  "CONGESTION_CLEARED": {
+    "payload_model": "Signal",
+    "example_topic": "biohive/zones/C/signals/C-04",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "WORKLOAD_SPIKE": {
+    "payload_model": "Signal",
+    "example_topic": "biohive/zones/C/signals/workload",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 60,
+    "fixture": "harvested"
+  },
+  "WORKLOAD_NORMAL": {
+    "payload_model": "Signal",
+    "example_topic": "biohive/zones/C/signals/workload",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "LOW_STOCK": {
+    "payload_model": "Signal",
+    "example_topic": "biohive/zones/C/signals/SKU-205",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 300,
+    "fixture": "hand-written"
+  },
+  "EQUIPMENT_FAILURE": {
+    "payload_model": "Signal",
+    "example_topic": "biohive/zones/A/signals/R1",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 300,
+    "fixture": "hand-written"
+  },
+  "AISLE_BLOCKED": {
+    "payload_model": "Signal",
+    "example_topic": "biohive/zones/C/signals/C-04",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 300,
+    "fixture": "hand-written"
+  },
+  "ASSISTANCE_REQUEST": {
+    "payload_model": "AssistanceRequest",
+    "example_topic": "biohive/zones/A/assistance",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "ASSISTANCE_OFFER": {
+    "payload_model": "AssistanceOffer",
+    "example_topic": "biohive/zones/C/assistance",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "WORKER_STATUS": {
+    "payload_model": "WorkerStatusMsg",
+    "example_topic": "biohive/resources/R1/status",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 15,
+    "fixture": "harvested"
+  },
+  "WORKER_LOCATION": {
+    "payload_model": "WorkerLocation",
+    "example_topic": "biohive/resources/R1/location",
+    "addressed": false,
+    "qos": 0,
+    "retain": false,
+    "ttl_s": 5,
+    "fixture": "harvested"
+  },
+  "WORKER_OFFLINE": {
+    "payload_model": "WorkerStatusMsg",
+    "example_topic": "biohive/resources/R1/status",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "WORKER_LOANED": {
+    "payload_model": "WorkerLoan",
+    "example_topic": "biohive/zones/C/assistance",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "WORKER_RETURNED": {
+    "payload_model": "WorkerLoan",
+    "example_topic": "biohive/zones/C/assistance",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "RESOURCE_HEARTBEAT": {
+    "payload_model": "ResourceHeartbeat",
+    "example_topic": "biohive/resources/R1/progress",
+    "addressed": false,
+    "qos": 0,
+    "retain": false,
+    "ttl_s": 15,
+    "fixture": "harvested"
+  },
+  "ZONE_STATUS": {
+    "payload_model": "ZoneStatus",
+    "example_topic": "biohive/zones/A/status",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 15,
+    "fixture": "harvested"
+  },
+  "ZONE_MODE_CHANGED": {
+    "payload_model": "ZoneModeChanged",
+    "example_topic": "biohive/zones/A/status",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "FORECAST_UPDATE": {
+    "payload_model": "ForecastUpdate",
+    "example_topic": "biohive/zones/A/forecast",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "AGENT_HEARTBEAT": {
+    "payload_model": "AgentHeartbeat",
+    "example_topic": "biohive/agents/core-services/heartbeat",
+    "addressed": false,
+    "qos": 0,
+    "retain": false,
+    "ttl_s": 15,
+    "fixture": "harvested"
+  },
+  "ESCALATED": {
+    "payload_model": "Escalated",
+    "example_topic": "biohive/global/arbitration",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "hand-written"
+  },
+  "ARBITRATION_DECISION": {
+    "payload_model": "ArbitrationDecision",
+    "example_topic": "biohive/global/arbitration",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "hand-written"
+  },
+  "DECISION_RECORD": {
+    "payload_model": "DecisionRecord",
+    "example_topic": "biohive/decisions/zone-agent-A",
+    "addressed": false,
+    "qos": 0,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "ROUTE_UPDATE": {
+    "payload_model": "RouteUpdate",
+    "example_topic": "biohive/movement/routes",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "hand-written"
+  },
+  "MOVEMENT_INTENT": {
+    "payload_model": "MovementIntent",
+    "example_topic": "biohive/movement/intent",
+    "addressed": false,
+    "qos": 0,
+    "retain": false,
+    "ttl_s": 5,
+    "fixture": "hand-written"
+  },
+  "MOVEMENT_ALERT": {
+    "payload_model": "MovementAlert",
+    "example_topic": "biohive/movement/alerts",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "DEADLOCK_RESOLVED": {
+    "payload_model": "MovementAlert",
+    "example_topic": "biohive/movement/alerts",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "hand-written"
+  },
+  "INVENTORY_RESERVED": {
+    "payload_model": "InventoryEvent",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "INVENTORY_BOUND": {
+    "payload_model": "InventoryEvent",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "INVENTORY_RELEASED": {
+    "payload_model": "InventoryEvent",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "INVENTORY_PICKED": {
+    "payload_model": "InventoryEvent",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "INVENTORY_ALERT": {
+    "payload_model": "InventoryAlert",
+    "example_topic": "biohive/zones/C/inventory",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "hand-written"
+  },
+  "SHORT_PICK": {
+    "payload_model": "ShortPick",
+    "example_topic": "biohive/zones/D/inventory",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "FULFILMENT_PROGRESS": {
+    "payload_model": "FulfilmentProgress",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "FULFILMENT_COMPLETE": {
+    "payload_model": "FulfilmentProgress",
+    "example_topic": "biohive/global/orders",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "SAFETY_STOP": {
+    "payload_model": "SafetyCommand",
+    "example_topic": "biohive/safety",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 3600,
+    "fixture": "hand-written"
+  },
+  "SAFETY_CLEAR": {
+    "payload_model": "SafetyCommand",
+    "example_topic": "biohive/safety",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 60,
+    "fixture": "hand-written"
+  },
+  "CONFIG_UPDATED": {
+    "payload_model": "ConfigUpdated",
+    "example_topic": "biohive/global/config",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 86400,
+    "fixture": "hand-written"
+  },
+  "SYSTEM_STATUS": {
+    "payload_model": "SystemStatus",
+    "example_topic": "biohive/global/system_status",
+    "addressed": false,
+    "qos": 1,
+    "retain": true,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  },
+  "SIM_COMMAND": {
+    "payload_model": "SimCommand",
+    "example_topic": "biohive/sim",
+    "addressed": false,
+    "qos": 1,
+    "retain": false,
+    "ttl_s": 30,
+    "fixture": "harvested"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "RETURN_TO_STOCK_CREATED: picked lines of a cancelled order go back.",
+  "properties": {
+    "order_id": {
+      "title": "Order Id",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "sku": {
+      "title": "Sku",
+      "type": "string"
+    },
+    "quantity": {
+      "exclusiveMinimum": 0,
+      "title": "Quantity",
+      "type": "integer"
+    },
+    "from_location": {
+      "title": "From Location",
+      "type": "string"
+    },
+    "to_location": {
+      "title": "To Location",
+      "type": "string"
+    }
+  },
+  "required": [
+    "order_id",
+    "task_id",
+    "sku",
+    "quantity",
+    "from_location",
+    "to_location"
+  ],
+  "title": "ReturnToStockCreated",
+  "type": "object"
+}

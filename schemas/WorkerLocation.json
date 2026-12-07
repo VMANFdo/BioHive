@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "description": "WORKER_LOCATION (QoS 0, 5 s TTL)",
+  "properties": {
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "node": {
+      "title": "Node",
+      "type": "string"
+    },
+    "x": {
+      "title": "X",
+      "type": "number"
+    },
+    "y": {
+      "title": "Y",
+      "type": "number"
+    },
+    "speed_mps": {
+      "default": 0.0,
+      "title": "Speed Mps",
+      "type": "number"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    }
+  },
+  "required": [
+    "worker_id",
+    "node",
+    "x",
+    "y",
+    "sim_time"
+  ],
+  "title": "WorkerLocation",
+  "type": "object"
+}

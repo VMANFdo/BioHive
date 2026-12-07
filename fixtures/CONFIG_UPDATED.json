@@ -1,0 +1,21 @@
+{
+  "topic": "biohive/global/config",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-CONFIG_UPDATED",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "CONFIG_UPDATED",
+    "sender": "config-service",
+    "sim_time": 120.0,
+    "expires_at_sim": 86520.0,
+    "timestamp": "2026-12-06T05:23:22.045594Z",
+    "schema_version": 2,
+    "payload": {
+      "key": "advertise_margin_s",
+      "value": 15.0,
+      "scope": "global",
+      "profile": "tuned-v1",
+      "version": 2
+    }
+  }
+}

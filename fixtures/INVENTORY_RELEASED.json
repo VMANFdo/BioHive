@@ -1,0 +1,24 @@
+{
+  "topic": "biohive/global/orders",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-INVENTORY_RELEASED",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "INVENTORY_RELEASED",
+    "sender": "core-services",
+    "sim_time": 28.0,
+    "expires_at_sim": 58.0,
+    "timestamp": "2026-12-06T05:23:19.697157Z",
+    "schema_version": 2,
+    "payload": {
+      "txn_id": "TXN-000009",
+      "txn_type": "RELEASE",
+      "sku": "SKU-205",
+      "location_id": "C-02-R03",
+      "to_location": null,
+      "quantity": 1,
+      "order_id": "ORD-1024",
+      "task_id": "TASK-502"
+    }
+  }
+}

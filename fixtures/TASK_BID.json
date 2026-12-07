@@ -1,0 +1,31 @@
+{
+  "topic": "biohive/zones/C/bids",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-TASK_BID",
+    "correlation_id": "TASK-514",
+    "causation_id": "MSG-abdf8bbc-000899",
+    "event": "TASK_BID",
+    "sender": "zone-agent-D",
+    "sim_time": 1.0,
+    "expires_at_sim": 6.0,
+    "timestamp": "2026-12-06T05:23:12.312429Z",
+    "schema_version": 2,
+    "payload": {
+      "bid_id": "BID-D-HOLD-000001",
+      "task_id": "TASK-514",
+      "bidder_zone": "D",
+      "worker_id": "W10",
+      "components": {
+        "t_travel": 50.0,
+        "t_queue": 0.0,
+        "t_cong": 0.0,
+        "t_handle": 20.0,
+        "load": 0.13333333333333333,
+        "cap_match": 1.0,
+        "battery_penalty": 0.0
+      },
+      "bidder_cost_s": 71.066667,
+      "hold_until_sim": 4.0
+    }
+  }
+}

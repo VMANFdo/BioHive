@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "AgentMode": {
+      "description": "Operating mode of an agent (spec 25 and 7/12).",
+      "enum": [
+        "NORMAL",
+        "AUTONOMOUS",
+        "DEGRADED",
+        "CUSTODY",
+        "OFFLINE"
+      ],
+      "title": "AgentMode",
+      "type": "string"
+    },
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "ZONE_STATUS (retained, 1 Hz and on significant change)",
+  "properties": {
+    "zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "mode": {
+      "$ref": "#/$defs/AgentMode"
+    },
+    "load": {
+      "minimum": 0,
+      "title": "Load",
+      "type": "number"
+    },
+    "pending_tasks": {
+      "minimum": 0,
+      "title": "Pending Tasks",
+      "type": "integer"
+    },
+    "active_tasks": {
+      "minimum": 0,
+      "title": "Active Tasks",
+      "type": "integer"
+    },
+    "workers_total": {
+      "minimum": 0,
+      "title": "Workers Total",
+      "type": "integer"
+    },
+    "workers_available": {
+      "minimum": 0,
+      "title": "Workers Available",
+      "type": "integer"
+    },
+    "loans_in": {
+      "default": 0,
+      "title": "Loans In",
+      "type": "integer"
+    },
+    "loans_out": {
+      "default": 0,
+      "title": "Loans Out",
+      "type": "integer"
+    },
+    "active_signals": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Active Signals",
+      "type": "array"
+    },
+    "help_given": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Help Given"
+    },
+    "help_received": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Help Received"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    }
+  },
+  "required": [
+    "zone",
+    "mode",
+    "load",
+    "pending_tasks",
+    "active_tasks",
+    "workers_total",
+    "workers_available",
+    "sim_time"
+  ],
+  "title": "ZoneStatus",
+  "type": "object"
+}

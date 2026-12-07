@@ -1,0 +1,11 @@
+start results/controllers.txt 11:37:11
+done  results/controllers.txt 11:39:26
+start results/ablations.txt 11:39:26
+done  results/ablations.txt 12:15:35
+start results/tuned-v1_tuning_seeds.txt 12:15:35
+done  results/tuned-v1_tuning_seeds.txt 12:16:02
+start results/tuned-v1_eval_seeds.txt 12:16:02
+done  results/tuned-v1_eval_seeds.txt 12:17:13
+start results/tuned-v1_controllers.txt 12:17:13
+done  results/tuned-v1_controllers.txt 12:17:48
+all steps finished 12:17:48

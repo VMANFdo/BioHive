@@ -1,0 +1,175 @@
+{
+  "$defs": {
+    "Severity": {
+      "enum": [
+        "INFO",
+        "WARNING",
+        "CRITICAL"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SignalType": {
+      "enum": [
+        "CONGESTION",
+        "CONGESTION_CLEARED",
+        "WORKLOAD_SPIKE",
+        "WORKLOAD_NORMAL",
+        "LOW_STOCK",
+        "EQUIPMENT_FAILURE",
+        "AISLE_BLOCKED",
+        "ASSISTANCE_REQUEST",
+        "RECOVERY"
+      ],
+      "title": "SignalType",
+      "type": "string"
+    },
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "CONGESTION, CONGESTION_CLEARED, WORKLOAD_SPIKE, WORKLOAD_NORMAL, LOW_STOCK,\nEQUIPMENT_FAILURE, AISLE_BLOCKED.",
+  "properties": {
+    "signal_id": {
+      "title": "Signal Id",
+      "type": "string"
+    },
+    "signal": {
+      "$ref": "#/$defs/SignalType"
+    },
+    "zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity",
+      "default": "WARNING"
+    },
+    "aisle": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Aisle"
+    },
+    "resource_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resource Id"
+    },
+    "sku": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sku"
+    },
+    "field": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Field"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Value"
+    },
+    "sources": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Sources",
+      "type": "integer"
+    },
+    "activation_threshold": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Activation Threshold"
+    },
+    "recovery_threshold": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recovery Threshold"
+    },
+    "activated_sim": {
+      "title": "Activated Sim",
+      "type": "number"
+    },
+    "ttl_s": {
+      "default": 60,
+      "title": "Ttl S",
+      "type": "number"
+    },
+    "clears_signal_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Clears Signal Id"
+    }
+  },
+  "required": [
+    "signal_id",
+    "signal",
+    "zone",
+    "activated_sim"
+  ],
+  "title": "Signal",
+  "type": "object"
+}

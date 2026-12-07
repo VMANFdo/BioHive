@@ -1,0 +1,22 @@
+{
+  "topic": "biohive/zones/C/inventory",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-INVENTORY_ALERT",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "INVENTORY_ALERT",
+    "sender": "core-services",
+    "sim_time": 120.0,
+    "expires_at_sim": 150.0,
+    "timestamp": "2026-12-06T05:23:22.042803Z",
+    "schema_version": 2,
+    "payload": {
+      "sku": "SKU-205",
+      "location_id": "C-02-R03",
+      "zone": "C",
+      "available": 7,
+      "threshold": 8,
+      "minutes_to_stockout": 42.0
+    }
+  }
+}

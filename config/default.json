@@ -1,0 +1,734 @@
+{
+  "tick_s": {
+    "default": 1.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "decision tick"
+  },
+  "heartbeat_s": {
+    "default": 5.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "offline_after_missed": {
+    "default": 3,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "lease_reserved_s": {
+    "default": 10.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "lease_active_s": {
+    "default": 30.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "ACCEPTED / IN_PROGRESS lease"
+  },
+  "lease_renew_s": {
+    "default": 10.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "bid_window_s": {
+    "default": 2.0,
+    "tunable": true,
+    "low": 1.0,
+    "high": 5.0,
+    "note": ""
+  },
+  "hold_extra_s": {
+    "default": 1.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "hold_until = window end + this"
+  },
+  "zone_status_s": {
+    "default": 1.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "ZONE_STATUS / FORECAST_UPDATE rate"
+  },
+  "status_change_delta": {
+    "default": 0.1,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "publish ZONE_STATUS at once when load moves by more than this (Z4)"
+  },
+  "forecast_write_s": {
+    "default": 10.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "write FORECAST rows to the forecasts table (Z4)"
+  },
+  "snapshot_s": {
+    "default": 30.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "agent snapshot period (25 R3)"
+  },
+  "max_open_bids_per_worker": {
+    "default": 1,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "max_hops": {
+    "default": 2,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "max_ads_per_tick": {
+    "default": 5,
+    "tunable": true,
+    "low": 1,
+    "high": 10,
+    "note": ""
+  },
+  "reassign_limit": {
+    "default": 3,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "advertise_margin_s": {
+    "default": 30.0,
+    "tunable": true,
+    "low": 0.0,
+    "high": 120.0,
+    "note": "advertise if predicted finish > deadline - margin"
+  },
+  "advertise_margins_bandit": {
+    "default": [
+      15.0,
+      30.0,
+      60.0
+    ],
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "bandit arms (online layer 2)"
+  },
+  "bandit_epsilon": {
+    "default": 0.1,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "bandit_enabled": {
+    "default": true,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "online advertise-margin bandit (07 A4)"
+  },
+  "bandit_period_s": {
+    "default": 300.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "one bandit round"
+  },
+  "bandit_msg_weight": {
+    "default": 0.1,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "reward = on-time share - weight x messages per completed task"
+  },
+  "advertise_gain_check": {
+    "default": true,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "advertise a late task only if neighbours are expected to help (07 A3)"
+  },
+  "advertise_min_gain_s": {
+    "default": 10.0,
+    "tunable": true,
+    "low": 0.0,
+    "high": 60.0,
+    "note": "expected remote finish must beat local by this"
+  },
+  "advertise_min_p_bid": {
+    "default": 0.2,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "minimum chance that some neighbour bids"
+  },
+  "lookahead_s": {
+    "default": 30.0,
+    "tunable": true,
+    "low": 0.0,
+    "high": 120.0,
+    "note": "busy workers free within this are candidates (07 A1)"
+  },
+  "batching": {
+    "default": true,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "batch compatible tasks and sequence picks (07 A2)"
+  },
+  "batch_max_tasks": {
+    "default": 8,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "cap batch size (2-opt is O(n^2))"
+  },
+  "two_opt_max_passes": {
+    "default": 50,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "preemption": {
+    "default": true,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "URGENT may pre-empt not-started LOW / NORMAL work (07 G, Z3)"
+  },
+  "preempt_cooldown_s": {
+    "default": 120.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "at most one pre-emption per worker in this window"
+  },
+  "exclude_decline_s": {
+    "default": 60.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "a worker that DECLINEd is excluded from that task this long (A7)"
+  },
+  "escalate_retry_s": {
+    "default": 60.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "an escalated task may escalate again after this"
+  },
+  "self_select_grace_s": {
+    "default": 30.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "zones leave self-select work to idle resources this long (07 E)"
+  },
+  "self_select_rate": {
+    "default": 0.2,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "per-second scale of the response-threshold probability"
+  },
+  "preemptive_loans": {
+    "default": true,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "lend idle workers ahead of a forecast spike (10.1, L6)"
+  },
+  "loan_check_s": {
+    "default": 10.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "loan_max_s": {
+    "default": 600.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "loan_offer_below": {
+    "default": 0.5,
+    "tunable": true,
+    "low": 0.2,
+    "high": 0.8,
+    "note": ""
+  },
+  "loan_request_above": {
+    "default": 0.9,
+    "tunable": true,
+    "low": 0.6,
+    "high": 1.5,
+    "note": ""
+  },
+  "T_ref_s": {
+    "default": 60.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "lambda_late": {
+    "default": 2.0,
+    "tunable": true,
+    "low": 0.0,
+    "high": 10.0,
+    "note": ""
+  },
+  "lambda_load": {
+    "default": 1.0,
+    "tunable": true,
+    "low": 0.0,
+    "high": 5.0,
+    "note": ""
+  },
+  "lambda_cap": {
+    "default": 1.0,
+    "tunable": true,
+    "low": 0.0,
+    "high": 5.0,
+    "note": ""
+  },
+  "lambda_batt": {
+    "default": 0.5,
+    "tunable": true,
+    "low": 0.0,
+    "high": 5.0,
+    "note": ""
+  },
+  "congestion_activate": {
+    "default": 0.85,
+    "tunable": true,
+    "low": 0.6,
+    "high": 0.95,
+    "note": ""
+  },
+  "congestion_recover": {
+    "default": 0.6,
+    "tunable": true,
+    "low": 0.3,
+    "high": 0.8,
+    "note": ""
+  },
+  "workload_spike": {
+    "default": 0.8,
+    "tunable": true,
+    "low": 0.5,
+    "high": 1.2,
+    "note": ""
+  },
+  "workload_recover": {
+    "default": 0.65,
+    "tunable": true,
+    "low": 0.3,
+    "high": 1.0,
+    "note": ""
+  },
+  "pending_spike": {
+    "default": 10,
+    "tunable": true,
+    "low": 3,
+    "high": 30,
+    "note": ""
+  },
+  "zone_load_max": {
+    "default": 1.2,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "refuse new work above"
+  },
+  "min_signal_dwell_s": {
+    "default": 10.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "signal_refresh_s": {
+    "default": 5.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "signals_mode": {
+    "default": "field",
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "field | threshold (spec 16.4 ablation: raw occupancy, no decay)"
+  },
+  "signal_source_window_s": {
+    "default": 30.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "a source kind counts if it deposited within this window (S1)"
+  },
+  "field_w_delay": {
+    "default": 0.3,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "deposit weight of delayed / long-waiting tasks in an aisle (S1)"
+  },
+  "field_w_yield": {
+    "default": 0.3,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "deposit weight of movers that had to wait to enter an aisle (S1)"
+  },
+  "wait_target_s": {
+    "default": 60.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "a task waiting longer than this is evidence of congestion"
+  },
+  "low_stock_hysteresis": {
+    "default": 1.5,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "LOW_STOCK clears at this x reorder_min (S4)"
+  },
+  "stock_check_s": {
+    "default": 5.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "field_decay_k": {
+    "default": 0.05,
+    "tunable": true,
+    "low": 0.01,
+    "high": 0.3,
+    "note": "per second"
+  },
+  "quorum_sources": {
+    "default": 2,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "signal_ttl_s": {
+    "default": 60.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "zone_load_horizon_s": {
+    "default": 300.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "route_alpha": {
+    "default": 1.0,
+    "tunable": true,
+    "low": 0.5,
+    "high": 2.0,
+    "note": ""
+  },
+  "route_beta": {
+    "default": 1.0,
+    "tunable": true,
+    "low": 0.0,
+    "high": 5.0,
+    "note": ""
+  },
+  "route_gamma": {
+    "default": 2.0,
+    "tunable": true,
+    "low": 0.0,
+    "high": 10.0,
+    "note": ""
+  },
+  "congestion_edge_penalty": {
+    "default": 1.5,
+    "tunable": true,
+    "low": 0.0,
+    "high": 5.0,
+    "note": "edge weight x (1 + penalty) when congested"
+  },
+  "reservation_horizon_s": {
+    "default": 20.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "replan_threshold": {
+    "default": 0.15,
+    "tunable": true,
+    "low": 0.05,
+    "high": 0.5,
+    "note": ""
+  },
+  "deadlock_backoff_s": {
+    "default": 3.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "stop_escalate_s": {
+    "default": 10.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "custody_timeout_s": {
+    "default": 30.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "inbox_high_water": {
+    "default": 500,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "battery_min_for_task": {
+    "default": 0.25,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "battery_opportunity_charge": {
+    "default": 0.6,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "battery_drain_per_m": {
+    "default": 0.0005,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "battery_charge_per_s": {
+    "default": 0.005,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "human_accept_delay_s": {
+    "default": 1.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "worker_speed_mps": {
+    "default": 1.2,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "amr_speed_mps": {
+    "default": 1.5,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "yield_occupancy": {
+    "default": 0.9,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "a mover waits before entering an aisle this full (08 hook for S1)"
+  },
+  "yield_wait_s": {
+    "default": 2.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "batch_max_deadline_spread_s": {
+    "default": 120.0,
+    "tunable": true,
+    "low": 30.0,
+    "high": 600.0,
+    "note": ""
+  },
+  "tote_capacity_units": {
+    "default": 20,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "forecast_alpha": {
+    "default": 0.3,
+    "tunable": true,
+    "low": 0.05,
+    "high": 0.9,
+    "note": ""
+  },
+  "forecast_model": {
+    "default": "queue",
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "queue (fluid queue, 7.4) | linear (v2.0 reference formula)"
+  },
+  "forecast_bin_s": {
+    "default": 10.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "arrival bins for the queue / seasonal forecast"
+  },
+  "season_min_corr": {
+    "default": 0.5,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "seasonal forecast only if autocorrelation at the period exceeds this"
+  },
+  "season_max_period_s": {
+    "default": 600.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "avg_travel_default_s": {
+    "default": 20.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "mean one-way travel per task until learned"
+  },
+  "handle_default_s": {
+    "default": 20.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "handling time until learned"
+  },
+  "est_min_n": {
+    "default": 2,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "observations before a learned estimate replaces the default"
+  },
+  "eta_overhead_min_n": {
+    "default": 10,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "completions before the learned ETA overhead corrects predictions"
+  },
+  "est_flush_s": {
+    "default": 60.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "est_warm_start": {
+    "default": false,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "load estimators saved by an earlier run"
+  },
+  "theta_audit_delta": {
+    "default": 0.1,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "log a threshold change to the online-change registry when it moves this much"
+  },
+  "theta_learn": {
+    "default": 0.1,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "theta_forget": {
+    "default": 0.01,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "theta_min": {
+    "default": 0.1,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "theta_max": {
+    "default": 1.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "replen_critical_cover_min": {
+    "default": 15.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  },
+  "layout": {
+    "default": "star",
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": "star | loops"
+  },
+  "distributed_max_speed": {
+    "default": 10.0,
+    "tunable": false,
+    "low": null,
+    "high": null,
+    "note": ""
+  }
+}

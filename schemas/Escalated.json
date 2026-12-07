@@ -1,0 +1,48 @@
+{
+  "$defs": {
+    "AutonomyLevel": {
+      "description": "Who decides (spec 10.3).",
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "title": "AutonomyLevel",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "ESCALATED: a decision moved up the autonomy ladder (spec 10.3).",
+  "properties": {
+    "agent_id": {
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "level": {
+      "$ref": "#/$defs/AutonomyLevel"
+    },
+    "subject": {
+      "title": "Subject",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    }
+  },
+  "required": [
+    "agent_id",
+    "level",
+    "subject",
+    "reason",
+    "sim_time"
+  ],
+  "title": "Escalated",
+  "type": "object"
+}

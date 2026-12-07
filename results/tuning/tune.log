@@ -1,0 +1,98 @@
+default profile: objective 57.200 on tuning seeds 100..109
+trial   0: 57.200
+trial   1: 57.722
+trial   2: 57.322
+trial   3: 57.316
+trial   4: 56.559
+trial   5: 57.440
+trial   6: 57.559
+trial   7: 56.768
+trial   8: 57.796
+trial   9: 57.327
+trial  10: 57.440
+trial  11: 57.796
+trial  12: 56.475
+trial  13: 56.531
+trial  14: 57.499
+trial  15: 57.275
+trial  16: 57.341
+trial  17: 56.828
+trial  18: 56.756
+trial  19: 56.497
+trial  20: 56.712
+trial  21: 57.712
+trial  22: 56.806
+trial  23: 56.696
+trial  24: 56.939
+trial  25: 56.486
+trial  26: 56.795
+trial  27: 56.519
+trial  28: 56.464
+trial  29: 56.487
+trial  30: 57.119
+trial  31: 57.291
+trial  32: 56.513
+trial  33: 56.718
+trial  34: 57.668
+trial  35: 56.553
+trial  36: 58.007
+trial  37: 56.939
+trial  38: 56.605
+trial  39: 57.679
+trial  40: 56.419
+trial  41: 56.548
+trial  42: 56.480
+trial  43: 56.497
+trial  44: 56.806
+trial  45: 56.503
+trial  46: 56.572
+trial  47: 56.548
+trial  48: 57.255
+trial  49: 56.537
+trial  50: 57.557
+trial  51: 56.425
+trial  52: 56.497
+trial  53: 56.679
+trial  54: 56.939
+trial  55: 56.480
+trial  56: 56.718
+trial  57: 56.663
+trial  58: 56.789
+trial  59: 56.553
+{
+  "profile": "tuned-v1",
+  "overrides": {
+    "bandit_enabled": false,
+    "lambda_late": 2.7342,
+    "lambda_load": 2.2442,
+    "lambda_cap": 2.266,
+    "lambda_batt": 4.7192,
+    "advertise_min_gain_s": 34.0846,
+    "lookahead_s": 50.7704,
+    "advertise_margin_s": 54.6654
+  },
+  "keys": [
+    "lambda_late",
+    "lambda_load",
+    "lambda_cap",
+    "lambda_batt",
+    "advertise_min_gain_s",
+    "lookahead_s",
+    "advertise_margin_s"
+  ],
+  "trials": 60,
+  "objective": "order_time_mean_s + 0.5*order_time_p95_s*(1-on_time_rate) + 2*max(0, messages_per_task-30)",
+  "tuning_scenarios": [
+    "workload-spike",
+    "random-load",
+    "congestion"
+  ],
+  "tuning_seeds": [
+    100,
+    109
+  ],
+  "best_value": 56.419,
+  "default_value": 57.1997,
+  "minutes": 11.2
+}
+wrote /home/ucsc/Downloads/lala/biohive_v2/config/profiles/tuned-v1.json

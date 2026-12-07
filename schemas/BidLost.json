@@ -1,0 +1,41 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "BID_LOST: tells a bidder to release its hold.",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "bid_id": {
+      "title": "Bid Id",
+      "type": "string"
+    },
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "bidder_zone": {
+      "$ref": "#/$defs/ZoneId"
+    }
+  },
+  "required": [
+    "task_id",
+    "bid_id",
+    "worker_id",
+    "bidder_zone"
+  ],
+  "title": "BidLost",
+  "type": "object"
+}

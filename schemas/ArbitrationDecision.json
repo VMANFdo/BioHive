@@ -1,0 +1,45 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "ARBITRATION_DECISION: coordinator ranks ZONE requests, never workers (rule 2).",
+  "properties": {
+    "subject": {
+      "title": "Subject",
+      "type": "string"
+    },
+    "ranking": {
+      "items": {
+        "$ref": "#/$defs/ZoneId"
+      },
+      "title": "Ranking",
+      "type": "array"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    }
+  },
+  "required": [
+    "subject",
+    "ranking",
+    "reason",
+    "sim_time"
+  ],
+  "title": "ArbitrationDecision",
+  "type": "object"
+}

@@ -1,0 +1,22 @@
+{
+  "topic": "biohive/resources/R1/location",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-WORKER_LOCATION",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "WORKER_LOCATION",
+    "sender": "resource-R1",
+    "sim_time": 5.0,
+    "expires_at_sim": 10.0,
+    "timestamp": "2026-12-06T05:23:11.754108Z",
+    "schema_version": 2,
+    "payload": {
+      "worker_id": "R1",
+      "node": "A-HUB",
+      "x": 0.0,
+      "y": 0.0,
+      "speed_mps": 1.5,
+      "sim_time": 5.0
+    }
+  }
+}

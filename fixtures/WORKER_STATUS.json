@@ -1,0 +1,32 @@
+{
+  "topic": "biohive/resources/R1/status",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-WORKER_STATUS",
+    "correlation_id": "R1",
+    "causation_id": null,
+    "event": "WORKER_STATUS",
+    "sender": "resource-R1",
+    "sim_time": 0.0,
+    "expires_at_sim": 15.0,
+    "timestamp": "2026-12-06T05:23:11.656778Z",
+    "schema_version": 2,
+    "payload": {
+      "worker_id": "R1",
+      "resource_type": "AMR",
+      "home_zone": "A",
+      "zone": "A",
+      "location": "A-HUB",
+      "status": "AVAILABLE",
+      "load": 0.0,
+      "queue_s": 0.0,
+      "capabilities": [
+        "ROBOT_PICKING",
+        "PICKING"
+      ],
+      "active_task_id": null,
+      "queued_task_id": null,
+      "battery": 0.9,
+      "sim_time": 0.0
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "topic": "biohive/sim",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-SIM_COMMAND",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "SIM_COMMAND",
+    "sender": "dashboard",
+    "sim_time": 0.0,
+    "expires_at_sim": 30.0,
+    "timestamp": "2026-12-06T05:23:13.855646Z",
+    "schema_version": 2,
+    "payload": {
+      "command": "FORCE_CONGESTION",
+      "params": {
+        "aisle": "C-04",
+        "occupancy": 0.95
+      }
+    }
+  }
+}

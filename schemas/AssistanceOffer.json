@@ -1,0 +1,55 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "ASSISTANCE_OFFER: also used for pre-emptive loan offers (spec 10.1).",
+  "properties": {
+    "request_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Request Id"
+    },
+    "from_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "to_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "worker_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Worker Ids",
+      "type": "array"
+    },
+    "preemptive": {
+      "default": false,
+      "title": "Preemptive",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "from_zone",
+    "to_zone",
+    "worker_ids"
+  ],
+  "title": "AssistanceOffer",
+  "type": "object"
+}

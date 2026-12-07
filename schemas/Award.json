@@ -1,0 +1,231 @@
+{
+  "$defs": {
+    "Capability": {
+      "enum": [
+        "PICKING",
+        "PACKING",
+        "FORKLIFT",
+        "HEAVY_LIFT",
+        "COLD_STORAGE",
+        "ROBOT_PICKING"
+      ],
+      "title": "Capability",
+      "type": "string"
+    },
+    "Priority": {
+      "enum": [
+        "LOW",
+        "NORMAL",
+        "HIGH",
+        "URGENT"
+      ],
+      "title": "Priority",
+      "type": "string"
+    },
+    "TaskCreated": {
+      "additionalProperties": false,
+      "description": "TASK_CREATED (the location is already bound when this is sent).",
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "order_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Order Id"
+        },
+        "task_type": {
+          "$ref": "#/$defs/TaskType",
+          "default": "PICKING"
+        },
+        "owner_zone": {
+          "$ref": "#/$defs/ZoneId"
+        },
+        "location_id": {
+          "title": "Location Id",
+          "type": "string"
+        },
+        "graph_node": {
+          "title": "Graph Node",
+          "type": "string"
+        },
+        "sku": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sku"
+        },
+        "quantity": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority",
+          "default": "NORMAL"
+        },
+        "required_capabilities": {
+          "items": {
+            "$ref": "#/$defs/Capability"
+          },
+          "title": "Required Capabilities",
+          "type": "array"
+        },
+        "estimated_duration_s": {
+          "default": 20.0,
+          "title": "Estimated Duration S",
+          "type": "number"
+        },
+        "deadline_sim": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deadline Sim"
+        }
+      },
+      "required": [
+        "task_id",
+        "owner_zone",
+        "location_id",
+        "graph_node"
+      ],
+      "title": "TaskCreated",
+      "type": "object"
+    },
+    "TaskType": {
+      "enum": [
+        "PICKING",
+        "PACKING",
+        "REPLENISHMENT",
+        "CONSOLIDATION",
+        "RETURN_TO_STOCK",
+        "TOTE_RECOVERY",
+        "CYCLE_COUNT"
+      ],
+      "title": "TaskType",
+      "type": "string"
+    },
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "AWARD: owner -> resource (and bidder zone). Task is RESERVED; lease runs.",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "reservation_id": {
+      "title": "Reservation Id",
+      "type": "string"
+    },
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "owner_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "worker_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "bid_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bid Id"
+    },
+    "lease_expires_sim": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lease Expires Sim"
+    },
+    "task": {
+      "$ref": "#/$defs/TaskCreated"
+    },
+    "queued": {
+      "default": false,
+      "title": "Queued",
+      "type": "boolean"
+    },
+    "batch_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Batch Id"
+    },
+    "batch_task_ids": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Batch Task Ids"
+    }
+  },
+  "required": [
+    "task_id",
+    "reservation_id",
+    "worker_id",
+    "owner_zone",
+    "worker_zone",
+    "task"
+  ],
+  "title": "Award",
+  "type": "object"
+}

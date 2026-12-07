@@ -1,0 +1,23 @@
+{
+  "topic": "biohive/movement/alerts",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-MOVEMENT_ALERT",
+    "correlation_id": null,
+    "causation_id": null,
+    "event": "MOVEMENT_ALERT",
+    "sender": "resource-R3",
+    "sim_time": 92.0,
+    "expires_at_sim": 122.0,
+    "timestamp": "2026-12-06T05:23:15.022249Z",
+    "schema_version": 2,
+    "payload": {
+      "alert_id": "YLD-R3-00001",
+      "node": "C-04",
+      "worker_ids": [
+        "R3"
+      ],
+      "kind": "YIELD",
+      "severity": "INFO"
+    }
+  }
+}

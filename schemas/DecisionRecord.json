@@ -1,0 +1,196 @@
+{
+  "$defs": {
+    "AutonomyLevel": {
+      "description": "Who decides (spec 10.3).",
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "title": "AutonomyLevel",
+      "type": "string"
+    },
+    "BeliefUsed": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        },
+        "age_s": {
+          "minimum": 0,
+          "title": "Age S",
+          "type": "number"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "key",
+        "value",
+        "age_s",
+        "confidence"
+      ],
+      "title": "BeliefUsed",
+      "type": "object"
+    },
+    "DecisionType": {
+      "enum": [
+        "ASSIGN",
+        "ADVERTISE",
+        "BID",
+        "AWARD",
+        "SIGNAL",
+        "LOAN",
+        "ESCALATE",
+        "REROUTE",
+        "CUSTODY",
+        "SELF_SELECT",
+        "PREEMPT",
+        "ADAPT"
+      ],
+      "title": "DecisionType",
+      "type": "string"
+    },
+    "OptionScore": {
+      "additionalProperties": false,
+      "properties": {
+        "option": {
+          "title": "Option",
+          "type": "string"
+        },
+        "cost_s": {
+          "title": "Cost S",
+          "type": "number"
+        },
+        "terms": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Terms",
+          "type": "object"
+        }
+      },
+      "required": [
+        "option",
+        "cost_s"
+      ],
+      "title": "OptionScore",
+      "type": "object"
+    },
+    "RemovedOption": {
+      "additionalProperties": false,
+      "properties": {
+        "option": {
+          "title": "Option",
+          "type": "string"
+        },
+        "constraint": {
+          "title": "Constraint",
+          "type": "string"
+        }
+      },
+      "required": [
+        "option",
+        "constraint"
+      ],
+      "title": "RemovedOption",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "DECISION_RECORD: every agent decision, explainable (spec 10.4).",
+  "properties": {
+    "decision_id": {
+      "title": "Decision Id",
+      "type": "string"
+    },
+    "agent": {
+      "title": "Agent",
+      "type": "string"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    },
+    "type": {
+      "$ref": "#/$defs/DecisionType"
+    },
+    "subject": {
+      "title": "Subject",
+      "type": "string"
+    },
+    "level": {
+      "$ref": "#/$defs/AutonomyLevel",
+      "default": "L0"
+    },
+    "beliefs_used": {
+      "items": {
+        "$ref": "#/$defs/BeliefUsed"
+      },
+      "title": "Beliefs Used",
+      "type": "array"
+    },
+    "options": {
+      "items": {
+        "$ref": "#/$defs/OptionScore"
+      },
+      "title": "Options",
+      "type": "array"
+    },
+    "removed": {
+      "items": {
+        "$ref": "#/$defs/RemovedOption"
+      },
+      "title": "Removed",
+      "type": "array"
+    },
+    "chosen": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Chosen"
+    },
+    "reason": {
+      "default": "",
+      "title": "Reason",
+      "type": "string"
+    },
+    "predicted_finish_sim": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Predicted Finish Sim"
+    }
+  },
+  "required": [
+    "decision_id",
+    "agent",
+    "sim_time",
+    "type",
+    "subject"
+  ],
+  "title": "DecisionRecord",
+  "type": "object"
+}

@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "WorkerStatus": {
+      "enum": [
+        "AVAILABLE",
+        "ASSIGNED",
+        "IN_PROGRESS",
+        "PAUSED",
+        "BREAK",
+        "CHARGING",
+        "OFFLINE",
+        "UNAVAILABLE"
+      ],
+      "title": "WorkerStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "RESOURCE_HEARTBEAT every 5 s from each Resource Agent.",
+  "properties": {
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/WorkerStatus"
+    },
+    "active_task_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Active Task Id"
+    },
+    "battery": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Battery"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+    }
+  },
+  "required": [
+    "worker_id",
+    "status",
+    "sim_time"
+  ],
+  "title": "ResourceHeartbeat",
+  "type": "object"
+}

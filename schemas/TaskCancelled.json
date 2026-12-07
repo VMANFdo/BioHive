@@ -1,0 +1,36 @@
+{
+  "$defs": {
+    "ZoneId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "title": "ZoneId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "TASK_CANCELLED",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "owner_zone": {
+      "$ref": "#/$defs/ZoneId"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "task_id",
+    "owner_zone",
+    "reason"
+  ],
+  "title": "TaskCancelled",
+  "type": "object"
+}

@@ -1,0 +1,98 @@
+{
+  "additionalProperties": false,
+  "description": "TASK_PROGRESS: executor reports, owner writes (rule 11).",
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "worker_id": {
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "phase": {
+      "pattern": "^(STARTED|TRAVEL|PICKING|LINE_CONFIRMED|ON_HOLD)$",
+      "title": "Phase",
+      "type": "string"
+    },
+    "from_node": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "From Node"
+    },
+    "duration_s": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Duration S"
+    },
+    "line": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Line"
+    },
+    "qty_confirmed": {
+      "default": 0,
+      "title": "Qty Confirmed",
+      "type": "integer"
+    },
+    "remaining_qty": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Remaining Qty",
+      "type": "integer"
+    },
+    "position": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Position"
+    },
+    "idempotency_key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Idempotency Key"
+    }
+  },
+  "required": [
+    "task_id",
+    "worker_id",
+    "phase"
+  ],
+  "title": "TaskProgress",
+  "type": "object"
+}

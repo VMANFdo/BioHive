@@ -1,0 +1,25 @@
+{
+  "topic": "biohive/global/orders",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-FULFILMENT_PROGRESS",
+    "correlation_id": "ORD-1024",
+    "causation_id": null,
+    "event": "FULFILMENT_PROGRESS",
+    "sender": "core-services",
+    "sim_time": 15.0,
+    "expires_at_sim": 45.0,
+    "timestamp": "2026-12-06T05:23:11.871260Z",
+    "schema_version": 2,
+    "payload": {
+      "order_id": "ORD-1024",
+      "completed_tasks": 0,
+      "total_tasks": 3,
+      "zones_done": [],
+      "missing_skus": [
+        "SKU-101",
+        "SKU-205",
+        "SKU-310"
+      ]
+    }
+  }
+}

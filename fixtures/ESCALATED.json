@@ -1,0 +1,21 @@
+{
+  "topic": "biohive/global/arbitration",
+  "envelope": {
+    "message_id": "MSG-FIXTURE-ESCALATED",
+    "correlation_id": "TASK-509",
+    "causation_id": null,
+    "event": "ESCALATED",
+    "sender": "zone-agent-C",
+    "sim_time": 120.0,
+    "expires_at_sim": 150.0,
+    "timestamp": "2026-12-06T05:23:22.036869Z",
+    "schema_version": 2,
+    "payload": {
+      "agent_id": "zone-agent-C",
+      "level": "L2",
+      "subject": "TASK-509",
+      "reason": "NO_BIDS_AT_MAX_HOPS",
+      "sim_time": 12.0
+    }
+  }
+}
