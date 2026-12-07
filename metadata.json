@@ -1,0 +1,5 @@
+{
+  "name": "BIO-HIVE Digital Twin",
+  "description": "Interactive 3D digital twin warehouse simulation and multi-agent operations dashboard for BIO-HIVE.",
+  "requestFramePermissions": []
+}

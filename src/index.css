@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0b1117;
+  --surface: #111923;
+  --surface-elevated: #172230;
+  --border-hairline: rgba(148, 163, 184, 0.16);
+  --accent-primary: #f59e0b;
+  --accent-amr: #0ea5e9;
+  --accent-nominal: #16a34a;
+  --accent-danger: #dc2626;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--background);
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle industrial scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.38);
+}
